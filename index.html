@@ -77,15 +77,13 @@ footer{flex-wrap:nowrap}
 <header><h1>לוח היחסים</h1>
 <button class="tool" id="again" aria-label="שוב מההתחלה" hidden><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 15a9 9 0 11-3-6.700M22 3v6h-6"/></svg></button>
 <select id="topic" aria-label="נושא"></select>
-<select id="voice" aria-label="קול"><option value="rec">קול מוקלט</option><option value="device">קול המכשיר</option><option value="off">בלי קול</option></select></header>
+</header>
 <main id="board"><div id="zone"></div><div id="reply" aria-live="polite"></div><canvas id="ink" aria-label="לוח לכתיבה באצבע"></canvas>
 <svg id="tip" viewBox="0 0 64 64" aria-hidden="true"><path d="M3 61l5-13 8 8z" fill="#23262b"/><path d="M8 48l9-10 9 9-10 9z" fill="#c9ced2"/><path d="M17 38l28-28a6 6 0 019 9L26 47z" fill="#23262b"/><path d="M22 38l25-25" stroke="#6b7178" stroke-width="2.5" stroke-linecap="round"/></svg></main>
 <p id="say" aria-live="polite"></p>
 <div id="ans" hidden><div id="boxes"></div><div id="keys"></div></div>
 <footer><div>
-<button class="tool" id="rub" aria-label="מחק" aria-pressed="false"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 18L17 5l9 9-11 11h-5zM10 12l9 9M14 25h13"/></svg></button>
-<button class="tool" id="undo" aria-label="ביטול"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l-6 6 6 6M4 12h14a7 7 0 010 14h-6"/></svg></button>
-<button class="tool" id="wipe" aria-label="ניקוי הלוח"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h20M12 8V4h6v4M7 8l2 18h12l2-18M13 13v8M17 13v8"/></svg></button>
+<button class="tool" id="wipe" aria-label="ניקוי הלוח" hidden><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h20M12 8V4h6v4M7 8l2 18h12l2-18M13 13v8M17 13v8"/></svg></button>
 </div><div><button id="more" hidden></button><button id="go">בוא נתחיל</button></div></footer>
 <script src="lessons.js"></script>
 <script src="audio/voice-list.js"></script>
@@ -98,32 +96,23 @@ const $=i=>document.getElementById(i),board=$('board'),zone=$('zone'),reply=$('r
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
-let run=0,idea=0,phase='start',q=0,wrong=0,strokes=[],trash=null,tool='pen',S=null;
+let run=0,idea=0,phase='start',q=0,wrong=0,strokes=[],S=null;
 
 /* ---------- voice ---------- */
 /* recorded lines: audio/voice.js gives voiceClips(text), the files to play for a spoken line, or null */
-const clips=t=>{try{return window.voiceClips?.(t)||null}catch{return null}},hasRec=!!(window.VOICE_LIST||'').trim(),au=new Audio();let utter,quit=()=>{};
-const synth=window.speechSynthesis;synth?.getVoices();
-const hush=()=>{quit();au.pause();try{synth?.cancel()}catch{}};
+const clips=t=>{try{return window.voiceClips?.(t)||null}catch{return null}},hasRec=!!(window.VOICE_LIST||'').trim(),au=new Audio();let quit=()=>{};
+const hush=()=>{quit();au.pause()};
 // phones only allow sound after a touch, so the first touch opens the player
 addEventListener('click',()=>{if(!hasRec)return;au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';au.play().catch(()=>{})},{once:true,capture:true});
 const play=(file,started)=>new Promise(res=>{
   quit=()=>res(false);au.onplaying=started;au.onended=()=>au.ended&&res(true);au.onerror=()=>res(false);
   au.src=file;au.play().catch(()=>res(false));setTimeout(()=>res(false),40000)});
 const est=s=>500+s.length*78;
-function device(text,started){return new Promise(res=>{
-  const vs=synth?.getVoices()||[],v=vs.find(x=>/^(he|iw)/i.test(x.lang));
-  if(!synth||(vs.length&&!v)){started();return res(false)}
-  utter=new SpeechSynthesisUtterance(text);utter.lang='he-IL';if(v)utter.voice=v;utter.rate=.9;
-  utter.onstart=started;utter.onend=()=>res(true);utter.onerror=()=>res(false);synth.speak(utter);
-  setTimeout(()=>res(false),est(text)*2+5000)})}
 /* resolves when the words are over; calls started() when sound begins */
 async function speak(text,started=()=>{}){
   const me=run,t0=Date.now();$('say').textContent=text;
-  const mode=$('voice').value;let done=false;
-  if(mode==='rec'){const fs=clips(text);
-    if(fs?.length){done=true;for(const f of fs){if(!await play(f,started)){done=false;break}if(me!==run)return}}}
-  else if(mode==='device')done=await device(text,started);
+  let done=false;const fs=hasRec&&clips(text);
+  if(fs){done=true;for(const f of fs){if(!await play(f,started)){done=false;break}if(me!==run)return}}
   if(me!==run)return;
   started();
   if(!done)await wait(Math.max(0,est(text)-(Date.now()-t0)));
@@ -222,11 +211,11 @@ function askLines(){const n=cur().asks.length,[p,e]=(Q().p||'').split('/');
   return[[[n>1?`תרגיל ${q+1} מתוך ${n}`:'תרגיל',p&&`עמוד ${p}`+(e?`, שאלה ${e}`:'')].filter(Boolean).join(' · '),'','tag'],...Q().q]}
 const nextLabel=()=>q+1<cur().asks.length?'תרגיל הבא':idea+1<IDEAS.length?'לנושא הבא':'לוח חופשי';
 function open(i){
-  strokes=[];trash=null;paint();wrong=0;q=0;idea=i;typing();$('topic').value=i;
+  strokes=[];paint();wrong=0;q=0;idea=i;typing();$('topic').value=i;
   if(i>=IDEAS.length){phase='free';buttons('חזרה לתרגול');perform([{w:'לוח חופשי',c:'tag',s:'כאן אפשר לכתוב ולפתור באצבע.'}],.35);return save()}
   if(!cur().show)return scene('ask');
   phase='show';buttons('המשך');perform([{w:cur().t,c:'tag',s:cur().t+'.'},...cur().show],.85);save()}
-function scene(p){strokes=[];trash=null;paint();phase=p;typing();
+function scene(p){strokes=[];paint();phase=p;typing();
   if(p==='ex'){buttons('המשך');perform([[EX,'בוא נראה דוגמה.','tag'],...cur().ex],.85)}
   else{wrong=0;buttons('סיימתי','רמז');perform(askLines(),.8)}save()}
 function forward(){
@@ -244,10 +233,6 @@ function topics(){const sel=$('topic');sel.textContent='';let k=0;
   sel.append(new Option('לוח חופשי',k));sel.value=idea}
 topics();
 $('topic').onchange=e=>{open(+e.target.value)};
-if(!hasRec)$('voice').options[0].remove();
-$('voice').value=store.get('board-voice')||(hasRec?'rec':'off');if(!$('voice').value)$('voice').value=hasRec?'rec':'off';
-$('voice').onchange=e=>{store.set('board-voice',e.target.value);hush();if(e.target.value!=='off')speak('שלום, ככה אני נשמעת.')};
-
 /* ---------- typing the answer ---------- */
 const boxes=()=>[...$('boxes').children],typed=()=>boxes().map(b=>b.value);
 const choice=()=>phase==='ask'&&!!Q().q.some(l=>l.pick||l.opt||l.two);
@@ -292,7 +277,7 @@ function circled(){
   const els=[...zone.querySelectorAll('[data-v]')];if(!els.length)return[];
   const B=cv.getBoundingClientRect(),T=els.map(e=>{const r=e.getBoundingClientRect();return{v:e.dataset.v,a:r.left-B.left,b:r.top-B.top,c:r.right-B.left,d:r.bottom-B.top}});
   const inked=([x,y])=>{const d=cx.getImageData(Math.max(0,x*dpr-3),Math.max(0,y*dpr-3),7,7).data;for(let i=3;i<d.length;i+=4)if(d[i]>60)return true;return false};
-  let G=strokes.filter(s=>!s.e&&s.p.filter(inked).length>s.p.length*.4).map(s=>{const X=s.p.map(p=>p[0]),Y=s.p.map(p=>p[1]);return{a:Math.min(...X),b:Math.min(...Y),c:Math.max(...X),d:Math.max(...Y)}});
+  let G=strokes.filter(s=>s.p.filter(inked).length>s.p.length*.4).map(s=>{const X=s.p.map(p=>p[0]),Y=s.p.map(p=>p[1]);return{a:Math.min(...X),b:Math.min(...Y),c:Math.max(...X),d:Math.max(...Y)}});
   for(let i=0;i<G.length;i++)for(let j=i+1;j<G.length;j++){const g=G[i],h=G[j],m=8; // strokes that touch are one mark
     if(g.a<h.c+m&&h.a<g.c+m&&g.b<h.d+m&&h.b<g.d+m){G[i]={a:Math.min(g.a,h.a),b:Math.min(g.b,h.b),c:Math.max(g.c,h.c),d:Math.max(g.d,h.d)};G.splice(j,1);i=-1;break}}
   const hits=new Set();
@@ -309,7 +294,7 @@ function check(){
     if(!pick.length)return answer('','הקף את התשובה באצבע, ואז לחץ שוב.');
     if(pick.length>1)return answer('','סימנת יותר מאחת. מחק, והקף רק תשובה אחת.');
     finish();const g=grade(Q(),pick[0]);if(g.ok)return right({x:b.x+b.w/2-50,y:b.y+b.h+36,w:0,h:0}); // tick goes under the mark, clear of the other choices
-    trash=strokes;strokes=[];paint();return miss(g)}
+    strokes=[];paint();return miss(g)}
   const v=typed().map(x=>x.trim()),gap=v.findIndex(x=>!x);
   if(gap>=0){focusBox(boxes()[gap]);return answer('',v.length>1?'כתוב מספר בכל משבצת, ואז לחץ שוב.':'כתוב תשובה, ואז לחץ שוב.')}
   const g=grade(Q(),v.join(' | '));
@@ -320,28 +305,25 @@ function tapped([x,y]){const B=cv.getBoundingClientRect();
   for(const e of zone.querySelectorAll('[data-v]')){const r=e.getBoundingClientRect(),a=r.left-B.left,b=r.top-B.top;
     if(x>a-12&&x<a+r.width+12&&y>b-6&&y<b+r.height+6){const p=[],rx=r.width/2+10,ry=r.height/2+3;
       for(let i=0;i<=26;i++){const t=-1.9+i*6.6/26,k=1+i*.002;p.push([Math.round(a+r.width/2+rx*k*Math.cos(t)),Math.round(b+r.height/2+ry*k*Math.sin(t))])}
-      return{e:0,r:1,p}}}}
+      return{p}}}}
 function tick(b){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.id='tick';s.setAttribute('viewBox','0 0 80 70');s.innerHTML='<path pathLength="1" d="M8 38l22 22L72 8"/>';
   s.style.left=Math.min(b.x+b.w+6,board.clientWidth-84)+'px';s.style.top=Math.max(0,b.y+b.h/2-36)+'px';board.append(s)}
 
 /* ---------- finger ink ---------- */
 const cv=$('ink'),cx=cv.getContext('2d',{willReadFrequently:true});let dpr=1,live=null,pid=null,penSeen=false;
-function line(s){const p=s.p;cx.globalCompositeOperation=s.e?'destination-out':'source-over';cx.strokeStyle=cx.fillStyle='#1f3d8a';cx.lineWidth=s.e?40:6;cx.lineCap=cx.lineJoin='round';
-  cx.beginPath();if(p.length<2){cx.arc(p[0][0],p[0][1],s.e?20:3.6,0,7);cx.fill();return}
+function line(s){const p=s.p;cx.strokeStyle=cx.fillStyle='#1f3d8a';cx.lineWidth=6;cx.lineCap=cx.lineJoin='round';
+  cx.beginPath();if(p.length<2){cx.arc(p[0][0],p[0][1],3.6,0,7);cx.fill();return}
   cx.moveTo(...p[0]);for(let i=1;i<p.length-1;i++)cx.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);cx.lineTo(...p.at(-1));cx.stroke()}
-function paint(){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.setTransform(dpr,0,0,dpr,0,0);strokes.forEach(line)}
+function paint(){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.setTransform(dpr,0,0,dpr,0,0);strokes.forEach(line);$('wipe').hidden=!strokes.length}
 const at=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)*10)/10,Math.round((e.clientY-r.top)*10)/10]};
 cv.onpointerdown=e=>{if(e.pointerType==='pen')penSeen=true;if(live||(penSeen&&e.pointerType==='touch')||e.button>0)return;
-  e.preventDefault();pid=e.pointerId;try{cv.setPointerCapture(pid)}catch{}trash=null;live={e:tool==='rub'?1:0,p:[at(e)]};strokes.push(live);$('tick')?.remove();paint()};
-cv.onpointermove=e=>{if(!live||e.pointerId!==pid)return;const c=e.getCoalescedEvents?.()||[];for(const x of c.length?c:[e])live.p.push(at(x));if(live.e)paint();else{const n=live.p.length;line({e:0,p:live.p.slice(Math.max(0,n-c.length-4))})}};
+  e.preventDefault();pid=e.pointerId;try{cv.setPointerCapture(pid)}catch{}live={p:[at(e)]};strokes.push(live);$('tick')?.remove();paint()};
+cv.onpointermove=e=>{if(!live||e.pointerId!==pid)return;const c=e.getCoalescedEvents?.()||[];for(const x of c.length?c:[e])live.p.push(at(x));const n=live.p.length;line({p:live.p.slice(Math.max(0,n-c.length-4))})};
 cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId!==pid)return;const s=live;live=null;pid=null;
-  if(choice()&&!s.e&&s.p.every(p=>Math.hypot(p[0]-s.p[0][0],p[1]-s.p[0][1])<12)){const o=tapped(s.p[0]);if(o)strokes=strokes.filter(x=>x!==s&&!x.r).concat(o)}
+  if(choice()&&s.p.every(p=>Math.hypot(p[0]-s.p[0][0],p[1]-s.p[0][1])<12)){const o=tapped(s.p[0]);if(o)strokes=[o]}
   paint();save()};
 for(const t of['touchstart','touchmove'])cv.addEventListener(t,e=>e.preventDefault(),{passive:false});
-function pick(t){tool=t;$('rub').setAttribute('aria-pressed',t==='rub')}
-$('rub').onclick=()=>pick(tool==='rub'?'pen':'rub');
-$('undo').onclick=()=>{if(trash){strokes=trash;trash=null}else strokes.pop();paint();save()};
-$('wipe').onclick=()=>{if(!strokes.length)return;trash=strokes;strokes=[];$('tick')?.remove();pick('pen');paint();save()};
+$('wipe').onclick=()=>{if(!strokes.length)return;strokes=[];$('tick')?.remove();paint();save()};
 function box(){const{width:W,height:H}=cv;if(!W||!H)return null;const d=cx.getImageData(0,0,W,H).data;let a=W,b=H,c=-1,f=-1;
   for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2)if(d[(y*W+x)*4+3]>60){if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>f)f=y}
   return c<0?null:{x:a/dpr,y:b/dpr,w:(c-a)/dpr,h:(f-b)/dpr}}
