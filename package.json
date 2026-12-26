@@ -1,0 +1,7 @@
+{
+  "name": "heshbon-board",
+  "private": true,
+  "type": "module",
+  "dependencies": {"@neondatabase/serverless": "^1.0.0"},
+  "devDependencies": {"@electric-sql/pglite": "^0.3.0"}
+}
