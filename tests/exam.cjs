@@ -63,6 +63,10 @@ await P.reload();await P.waitForSelector('.exam');t=await P.textContent('.exam')
 ok('round 2 opens',(await req('/restart',dad,{id,course:'ratio',topic:T})).b.round===2);
 // a phone that missed the restart cannot tick the new test
 const kt=await K.evaluate(()=>JSON.parse(localStorage.getItem('board-token')));await req('/progress',kt,{course:'ratio',done:[T],results:[]});await req('/progress',kt,{course:'ratio',done:[T],results:[],test:{topic:T,round:1}});ok('old tick refused',!(await report()).done.some(d=>d.topic===T));
+// a test from before the questions changed keeps its own
+await req('/progress',await login('0520000002','2468'),{course:'ratio',done:[],results:[...Array(13).keys()].map(q=>({id:'o'+q,topic:T,q,wrong:q===3?1:0,shown:q===3,at:1798306000000}))});
+const O=await ctx();await O.goto(S+'parent.html');await O.fill('[name=phone]','0500000002');await O.fill('[name=pin]','5151');await O.click('form button');await O.waitForSelector('.exam');await O.locator('.exam summary').first().click();await O.locator('.exam li').first().waitFor();
+const q4=await O.locator('.exam li').nth(3).textContent();ok('old test shows its old questions',q4.includes('משולש')&&q4.includes('התשובה לא נשמרה')&&(await O.textContent('.exam')).includes('ציון 92'),q4);
 ok('bad answers refused',(await req('/progress',kt,{course:'ratio',done:[],results:[{id:'z',topic:T,q:0,wrong:0,at:1,tries:[5]}]})).s===400);
 ok('no page errors',!errs.length,errs.join());
 await br.close();console.log(bad?bad+' failed':'all passed');process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});
