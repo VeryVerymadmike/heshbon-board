@@ -58,3 +58,18 @@ window.Account=(()=>{
       catch(e){if(e.code==='signed_out'){set('board-token',null);return login()}if(e.code==='no_course')return empty()}
       soon()}}
 })();
+
+/* A page kept open, or on the Home Screen, updates itself: on opening and on coming back to the front it compares its files with the site.
+   ready() says whether a reload would interrupt anything; always reloads after a minute away, for pages whose data changes. */
+window.keepFresh=(ready,always)=>{
+  const files=[location.pathname,...[...document.scripts].map(s=>s.src).filter(Boolean)],read=cache=>Promise.all(files.map(async f=>{const r=await fetch(f,{cache});if(!r.ok)throw 0;return r.text()})).then(t=>t.join('\n'));
+  const mine=read('force-cache');let away=0,busy=false;mine.catch(()=>{});
+  const last=()=>{try{return+sessionStorage.getItem('fresh-at')||0}catch{return Date.now()}}; // no storage, no reload: it could repeat for ever
+  async function look(){
+    if(busy)return;busy=true;
+    try{const old=always&&away&&Date.now()-away>60e3,now=await read('no-cache');
+      if((old||now!==await mine)&&ready()&&document.visibilityState==='visible'&&Date.now()-last()>30e3){sessionStorage.setItem('fresh-at',Date.now());location.reload()}}catch{}
+    busy=false}
+  addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')away=Date.now();else look()});
+  addEventListener('pageshow',e=>{if(e.persisted)look()});
+  look()};

@@ -346,5 +346,7 @@ function welcome(){
   lay([{w:'היי!'},{w:'{3:2}',c:'big'},{pic:[3,2]},{w:S?'ממשיכים: '+t+n:'היום: מה זה יחס?'}],.85);finish();buttons(S?'ממשיכים':'בוא נתחיל')}
 {let x=null;try{x=JSON.parse(store.get('board-state'))}catch{}
   if(valid(x)){S=x;for(const t of Array.isArray(x.done)?x.done:[])done.add(String(t));topics()}
-  welcome();sizer.observe(board);document.fonts?.ready.then(()=>fit());Account.start(()=>phase==='start')}
+  welcome();sizer.observe(board);document.fonts?.ready.then(()=>fit());Account.start(()=>phase==='start');
+  // never in the middle of an exercise or while signing in; his place is saved
+  window.keepFresh?.(()=>(phase==='start'||phase==='done')&&![...document.querySelectorAll('#login input')].some(i=>i.value))}
 }</script></body></html>
