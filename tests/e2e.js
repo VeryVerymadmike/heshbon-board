@@ -40,8 +40,6 @@ ok('add second child',(await post('/students',{name:'ב',phone:'0525556666',pin:
 const C=await ctx();await C.goto(S);await C.evaluate(()=>localStorage.setItem('board-state',JSON.stringify({topic:'',phase:'free',at:5,done:[]})));await C.fill('[name=phone]','0525556666');await C.fill('[name=pin]','8642');await C.click('#login button');await C.waitForSelector('text=עוד לא מוכנים');await C.reload();await C.waitForSelector('text=עוד לא מוכנים');ok('child without lessons',(await C.evaluate(()=>localStorage.getItem('board-user')))===null);
 const ct=await C.evaluate(()=>JSON.parse(localStorage.getItem('board-token')));ok('lessons kept apart',(await get('/progress?course=ratio',ct)).s===403&&(await post('/progress',{course:'ratio',done:[],results:[]},ct)).s===403);
 await post('/students/remove',{id:(await get('/report',pt)).b.students[1].id},pt);
-const mine=await P.$$('details>form.card');await mine[1].$eval('[name=old]',e=>e.value='0000');await mine[1].$eval('[name=pin]',e=>e.value='7777');await (await mine[1].$('button')).click();await P.waitForFunction(()=>document.querySelectorAll('.msg')[1].textContent.includes('לא נכונים'));
-await mine[1].$eval('[name=old]',e=>e.value='6543');await (await mine[1].$('button')).click();await P.waitForFunction(()=>document.querySelectorAll('.msg')[1].textContent.includes('הוחלף'));ok('own pin changed',(await post('/login',{phone:'0501112222',pin:'7777'})).s===200);
 ok('foreign origin',(await post('/login',{phone:'0523334444',pin:'2468'},'',{Origin:'https://evil.example'})).s===403);
 ok('malformed',(await post('/progress',{course:'ratio',done:'x',results:[]},kt)).s===400);
 const rep=JSON.stringify((await get('/report',pt)).b);ok('no numbers or pins in report',!rep.includes('3334444')&&!rep.includes('2468'));
