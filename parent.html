@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbf4f1,#241511);--card:light-dark(#fff,#33201a);--ink:light-dark(#23262b,#fbeee9);--soft:light-dark(#686058,#cbb5ac);--line:light-dark(#e6d9d3,#54382f);--pen:light-dark(#1f3d8a,#a9c0ff);--on:light-dark(#fff,#16214a);--ok:light-dark(#14804a,#5ed296);--mid:light-dark(#d98a00,#ffc04d);--bad:light-dark(#b3372a,#ff9a8c);--old:light-dark(#a39a94,#8a766e)}
+:root{color-scheme:light dark;--bg:light-dark(#fbf4f1,#241511);--card:light-dark(#fff,#33201a);--ink:light-dark(#23262b,#fbeee9);--soft:light-dark(#686058,#cbb5ac);--line:light-dark(#e6d9d3,#54382f);--pen:light-dark(#1f3d8a,#a9c0ff);--on:light-dark(#fff,#16214a);--ok:light-dark(#14804a,#5ed296);--mid:light-dark(#c46000,#ffb347);--bad:light-dark(#b3372a,#ff9a8c)}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0 auto;max-width:680px;padding:20px 16px 60px;background:var(--bg);color:var(--ink);font:17px/1.5 "Arial Hebrew",Arial,sans-serif}
 h1{font-size:24px;margin:0 0 14px}h2{font-size:22px;margin:0}h3{font-size:17px;margin:20px 0 6px}p{margin:0}
@@ -18,11 +18,12 @@ button.quiet{background:none;color:var(--pen);border:1px solid var(--line)}butto
 :focus-visible{outline:3px solid var(--mid);outline-offset:2px}
 .msg{min-height:1.5em;color:var(--bad);font-weight:600}.soft{color:var(--soft);font-size:15px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.topic{padding:8px 0;border-top:1px solid var(--line)}.topic>div:first-child{display:flex;justify-content:space-between;gap:10px}
-.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin-top:5px}.bar i{height:100%}
-.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:15px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px}
-.a{background:var(--ok)}.b{background:var(--mid)}.c{background:var(--bad)}.d{background:var(--old)}
-label.check{display:flex;align-items:center;gap:10px}label.check input{width:22px;height:22px}ul{margin:0;padding-inline-start:20px}
+.topic{padding:7px 0}.topic>div:first-child{display:flex;justify-content:space-between;gap:10px}
+.bar{display:flex;height:12px;border:1px solid currentColor;border-radius:6px;overflow:hidden;margin-top:4px}.bar i{height:100%;background:currentColor}
+.key{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:4px;font-weight:600}
+.a{color:var(--ok)}.b{color:var(--mid)}.c{color:var(--bad)}
+summary{cursor:pointer;color:var(--soft);padding:10px 0}details form.card{border:0;padding:0;margin:20px 0 0;background:none}
+label.check{display:flex;align-items:center;gap:10px}label.check input{width:22px;height:22px}
 </style></head><body>
 <div class="top"><h1>דף הורה</h1><button class="quiet" id="out" hidden>יציאה</button></div>
 <main id="main"></main>
@@ -51,34 +52,34 @@ function sign(){out.hidden=true;
     if(r.role!=='parent'){location.href='./';return}
     localStorage.setItem(TK,r.token);show()}))}
 
-const day=t=>new Date(t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric'});
+const KEY=['נכון מיד','נכון אחרי טעות','ראה את הפתרון'];
 function lessons(s,course,box){
-  const c=course.id,latest=new Map(),mine=s.results.filter(r=>r.course===c),done=new Set(s.done.filter(d=>d.course===c).map(d=>d.topic)),st=s.state.find(x=>x.course===c);
-  for(const r of mine)latest.set(r.topic+'|'+r.q,r); // the last time he solved an exercise is the one that counts
-  let total=0,all=[0,0,0,0];const weak=[],list=el('div');
+  const latest=new Map(),list=el('div');let total=0,sum=0;
+  for(const r of s.results)if(r.course===course.id)latest.set(r.topic+'|'+r.q,r); // the last time an exercise was solved is the one that counts
   course.chapters.forEach((ch,n)=>{list.append(el('h3','',`${n+1}. ${ch.t}`));
-    for(const i of ch.ideas){const k=[0,0,0,0];i.asks.forEach((_,q)=>{const r=latest.get(i.t+'|'+q);if(r)k[r.shown?2:r.wrong?1:0]++;else if(done.has(i.t))k[3]++});
-      const N=i.asks.length,sum=k.reduce((a,b)=>a+b);total+=N;k.forEach((x,j)=>all[j]+=x);if(k[1]+k[2])weak.push([i.t,k[2]*2+k[1]]);
-      const t=el('div','topic'),h=el('div');h.append(el('span','',i.t),el('span','soft',`${sum} מתוך ${N}`));const b=el('div','bar');b.setAttribute('aria-hidden','true');k.forEach((x,j)=>{if(x){const p=el('i','abcd'[j]);p.style.width=x/N*100+'%';b.append(p)}});t.append(h,b);list.append(t)}});
-  box.append(el('h3','',course.name),el('p','',`${all.reduce((a,b)=>a+b)} מתוך ${total} תרגילים`));
-  const key=el('div','key');['נכון מיד','נכון אחרי טעות','ראה את הפתרון','לפני המעקב'].forEach((t,j)=>{if(j===3&&!all[3])return;const x=el('span');x.append(el('i','abcd'[j]),`${t}: ${all[j]}`);key.append(x)});box.append(key);
-  if(st)box.append(el('h3','','המקום הנוכחי'),el('p','',(st.topic||'לוח חופשי')+(st.phase==='ask'?`, תרגיל ${st.q+1}`+(st.wrong?` (${st.wrong} טעויות עד עכשיו)`:''):'')+` · ${day(st.at)}`));
-  if(weak.length){box.append(el('h3','','כדאי לתרגל שוב'));const u=el('ul');weak.sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(w=>u.append(el('li','',w[0])));box.append(u)}
-  const days=new Map();for(const r of mine){const d=day(r.at);days.set(d,(days.get(d)||0)+1)}
-  if(days.size){box.append(el('h3','','ימי תרגול'));const u=el('ul');[...days].reverse().slice(0,14).forEach(([d,n])=>u.append(el('li','',`${d}: ${n===1?'תרגיל אחד':n+' תרגילים'}`)));box.append(u)}
-  const det=el('details');det.append(el('summary','','כל הנושאים'),list);det.style.marginTop='16px';box.append(det)}
+    for(const i of ch.ideas){const k=[0,0,0],N=i.asks.length;i.asks.forEach((_,q)=>{const r=latest.get(i.t+'|'+q);if(r)k[r.shown?2:r.wrong?1:0]++});
+      const did=k[0]+k[1]+k[2],worst=k[2]?' c':k[1]?' b':k[0]?' a':'';total+=N;sum+=did;
+      const t=el('div','topic'+worst),h=el('div'),b=el('div','bar');h.append(el('span','',i.t),el('span','',`${did} מתוך ${N}`));
+      b.setAttribute('role','img');b.setAttribute('aria-label',KEY.map((x,j)=>`${x}: ${k[j]}`).join(', '));
+      k.forEach((x,j)=>{if(x){const p=el('i','abc'[j]);p.style.width=x/N*100+'%';b.append(p)}});t.append(h,b);list.append(t)}});
+  const key=el('div','key');KEY.forEach((t,j)=>key.append(el('span','abc'[j],t)));
+  box.append(el('p','',`${course.name}: ${sum} מתוך ${total}`),key,list)}
 function student(s){
-  const box=el('section');box.append(el('h2','',s.name),el('p','soft',`טלפון שמסתיים ב־${s.tail}`));
+  const box=el('section');box.append(el('h2','',s.name));
   const has=COURSES.filter(c=>s.courses.includes(c.id));has.forEach(c=>lessons(s,c,box));if(!has.length)box.append(el('p','','אין עדיין שיעורים.'));
-  const row=el('div','row'),np=el('button','quiet','קוד חדש'),rm=el('button','quiet bad','מחיקה'),slot=el('div');row.append(np,rm);box.append(row,slot);
+  return box}
+function manage(s){
+  const box=el('div'),row=el('div','row'),np=el('button','quiet','קוד חדש'),rm=el('button','quiet bad','מחיקה'),slot=el('div');
+  row.append(np,rm);box.append(el('h3','',`${s.name} · טלפון שמסתיים ב־${s.tail}`),row,slot);
   np.onclick=()=>slot.replaceChildren(form('',[pin('קוד חדש (4 עד 8 ספרות)','new-password')],'שמירה',async v=>{await call('/students/pin',{...v,id:s.id});slot.replaceChildren(el('p','','הקוד הוחלף. צריך להיכנס מחדש בטלפון.'))}));
   rm.onclick=()=>{const d=el('div'),y=el('button','quiet bad','למחוק לתמיד'),n=el('button','quiet','ביטול'),r=el('div','row');r.append(y,n);d.append(el('p','',`למחוק את ${s.name} ואת כל ההתקדמות?`),r);slot.replaceChildren(d);n.onclick=()=>slot.replaceChildren();y.onclick=async()=>{y.disabled=true;try{await call('/students/remove',{id:s.id});show()}catch(e){d.append(el('p','msg',apiText(e)));y.disabled=false}}};
   return box}
 async function show(){
   main.replaceChildren(el('p','soft','טוען…'));out.hidden=false;
   let r;try{r=await call('/report')}catch(e){if(token()){const b=el('button','','נסה שוב');b.onclick=show;main.replaceChildren(el('p','msg',apiText(e)),b)}return}
-  main.replaceChildren(...r.students.map(student),form('הוספת תלמיד',[['name','שם או כינוי',{type:'text',maxLength:30,autocomplete:'off'}],['phone','מספר טלפון',{type:'tel',inputMode:'tel',autocomplete:'off'}],pin('קוד (4 עד 8 ספרות)','new-password')],'הוספה',async(v,f)=>{await call('/students',{...v,courses:COURSES.filter((c,i)=>f['c'+i].checked).map(c=>c.id)});show()},COURSES),
-    form('הקוד שלי',[pin('הקוד הנוכחי','current-password','old'),pin('קוד חדש (4 עד 8 ספרות)','new-password')],'החלפה',async(v,f)=>{await call('/me/pin',v);f.reset();f.querySelector('.msg').textContent='הקוד הוחלף.'}))}
+  const more=el('details');more.append(el('summary','','ניהול תלמידים וקודים'),...r.students.map(manage),form('הוספת תלמיד',[['name','שם או כינוי',{type:'text',maxLength:30,autocomplete:'off'}],['phone','מספר טלפון',{type:'tel',inputMode:'tel',autocomplete:'off'}],pin('קוד (4 עד 8 ספרות)','new-password')],'הוספה',async(v,f)=>{await call('/students',{...v,courses:COURSES.filter((c,i)=>f['c'+i].checked).map(c=>c.id)});show()},COURSES),
+    form('הקוד שלי',[pin('הקוד הנוכחי','current-password','old'),pin('קוד חדש (4 עד 8 ספרות)','new-password')],'החלפה',async(v,f)=>{await call('/me/pin',v);f.reset();f.querySelector('.msg').textContent='הקוד הוחלף.'}));
+  main.replaceChildren(...r.students.map(student),more)}
 out.onclick=async()=>{try{await api('/logout',{},token())}catch{}localStorage.removeItem(TK);sign()};
 token()?show():sign();
 }</script></body></html>
