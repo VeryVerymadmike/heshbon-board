@@ -14,7 +14,7 @@ window.Account=(()=>{
   const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
   const on=()=>!!window.API,token=()=>get('board-token'),queue=()=>get('board-queue')||[];
   const doneList=()=>{try{return(localStorage.getItem('board-done')||'').split('|').filter(Boolean)}catch{return[]}};
-  /* the test on this phone: which time it is, and the questions answered: place in the list -> 1 right, 0 wrong */
+  /* the test on this phone: which time it is, and the questions answered: place in the list -> 1 right, 0 wrong; since: when the first was answered, as the server knows it */
   const test=()=>get('board-test')||{round:0,marks:{}},ask=token=>window.api(`/progress?course=${COURSE}&test=${encodeURIComponent(TEST)}`,null,token);
   let timer=0,busy=false,again=false,late=null;
   const slim=s=>s&&typeof s.at==='number'&&s.phase?{topic:String(s.topic||''),phase:s.phase,q:Number(s.q)||0,wrong:Number(s.wrong)||0,at:Math.round(s.at)}:null;
@@ -33,9 +33,9 @@ window.Account=(()=>{
     if(now.round>old.round){ // a parent restarted the test: it opens next, unless another phone has begun it
       try{localStorage.setItem('board-done',doneList().filter(t=>t!==TEST).join('|'))}catch{}
       const s=get('board-state');if(s)set('board-state',{...s,done:(Array.isArray(s.done)?s.done:[]).filter(t=>t!==TEST)});
-      set('board-test',{round:now.round,marks:Object.fromEntries(now.marks)});changed=true;
+      set('board-test',{round:now.round,since:now.since,marks:Object.fromEntries(now.marks)});changed=true;
       if(!now.marks.length){set('board-state',{topic:TEST,phase:'show',q:0,wrong:0,at:Date.now(),done:[...new Set([...doneList(),...r.done])],ink:'[]'});return true}}
-    else if(now.round===old.round){const m={...Object.fromEntries(now.marks||[]),...old.marks};if(r.test&&Object.keys(m).length>Object.keys(old.marks).length){set('board-test',{round:old.round,marks:m});changed=true}}
+    else if(now.round===old.round){const m={...Object.fromEntries(now.marks||[]),...old.marks};if(r.test&&(Object.keys(m).length>Object.keys(old.marks).length||(now.since&&!old.since))){set('board-test',{round:old.round,since:now.since,marks:m});changed=true}}
     const s=get('board-state'),here=[...new Set([...doneList(),...(Array.isArray(s?.done)?s.done.map(String):[])])],all=[...new Set([...here,...r.done])];
     if(all.length>here.length){try{localStorage.setItem('board-done',all.join('|'))}catch{}changed=true}
     if(r.state&&!(s&&s.at>=r.state.at)){set('board-state',{...r.state,done:all,ink:'[]'});changed=true}
@@ -61,7 +61,7 @@ window.Account=(()=>{
     saved:soon,
     /* tries: the answers given, the right one last */
     result(topic,q,wrong,shown,tries){
-      const t=test();if(topic===TEST)set('board-test',{round:t.round,marks:{...t.marks,[q]:wrong||shown?0:1}});
+      const t=test();if(topic===TEST)set('board-test',{...t,marks:{...t.marks,[q]:wrong||shown?0:1}});
       if(!on())return;set('board-queue',[...queue(),{id:crypto.randomUUID(),topic,q,wrong,shown:!!shown,round:topic===TEST?t.round:0,tries,at:Date.now()}]);soon()},
     /* between exercises: true when a restarted test was waiting for this one to end, and the page is about to reload */
     turn(){if(!late)return false;merge(late);location.reload();return true},
