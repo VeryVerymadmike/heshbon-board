@@ -4,6 +4,10 @@
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="icon-192.png">
+<link rel="manifest" href="parent.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="דף הורה">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fbf4f1,#241511);--card:light-dark(#fff,#33201a);--ink:light-dark(#23262b,#fbeee9);--soft:light-dark(#686058,#cbb5ac);--line:light-dark(#e6d9d3,#54382f);--pen:light-dark(#1f3d8a,#a9c0ff);--on:light-dark(#fff,#16214a);--ok:light-dark(#14804a,#5ed296);--mid:light-dark(#c46000,#ffb347);--bad:light-dark(#b3372a,#ff9a8c)}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -81,4 +85,5 @@ async function show(){
   main.replaceChildren(...r.students.map(student),more)}
 out.onclick=async()=>{try{await api('/logout',{},token())}catch{}localStorage.removeItem(TK);sign()};
 token()?show():sign();
+window.keepFresh?.(()=>![...document.querySelectorAll('input')].some(i=>i.type!=='checkbox'&&i.value),true);
 }</script></body></html>

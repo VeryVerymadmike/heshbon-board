@@ -1,4 +1,4 @@
-/* Runs the service with an in-memory database for tests/e2e.js: node tests/server.js */
+/* Runs the service with an in-memory database for tests/e2e.cjs: node tests/server.js */
 import{createServer}from'node:http';
 import{PGlite}from'@electric-sql/pglite';
 import{open,handle}from'../lib/service.js';
