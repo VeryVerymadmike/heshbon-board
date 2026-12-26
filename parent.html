@@ -22,9 +22,13 @@ button.quiet{background:none;color:var(--pen);border:1px solid var(--line)}butto
 :focus-visible{outline:3px solid var(--mid);outline-offset:2px}
 .msg{min-height:1.5em;color:var(--bad);font-weight:600}.soft{color:var(--soft);font-size:15px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.topic{padding:7px 0}.topic>div:first-child{display:flex;justify-content:space-between;gap:10px}
+.topic{padding:7px 0}.topic>summary{display:block;padding:0;color:inherit}.top2{display:flex;justify-content:space-between;gap:10px}
+details.topic .top2>:first-child::before{content:'';display:inline-block;border:5px solid transparent;border-inline-start:7px solid;margin-inline-end:4px}details.topic[open] .top2>:first-child::before{transform:rotate(-90deg)}
+.count{display:flex;flex-wrap:wrap;gap:0 16px;font-size:15px;font-weight:600}.sum{margin-top:16px}
+.exam{border-bottom:1px solid var(--line);padding:10px 0 16px}.exam>.topic:first-child .top2{font-size:20px;font-weight:600}.exam>.topic~.topic{margin-top:10px}.exam button{margin-top:6px}
+.topic ol{list-style:none;margin:8px 0 0;padding:0;color:var(--ink)}.topic li{border-top:1px solid var(--line);padding:12px 0}.topic li svg{max-width:100%;height:auto;display:block;margin:6px 0}
+.topic td{border:1px solid var(--soft);padding:2px 12px}.state{font-weight:600;margin-top:6px}.ans{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.ans p{font-weight:600}.top2>:last-child{white-space:nowrap}.ans bdi[dir=ltr]{white-space:pre-wrap}
 .bar{display:flex;height:12px;border:1px solid currentColor;border-radius:6px;overflow:hidden;margin-top:4px}.bar i{height:100%;background:currentColor}
-.key{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:4px;font-weight:600}
 .a{color:var(--ok)}.b{color:var(--mid)}.c{color:var(--bad)}
 summary{cursor:pointer;color:var(--soft);padding:10px 0}.told{font-weight:600}.told:not(:empty){margin-bottom:12px}
 .group{margin-top:20px}.group h3,legend{margin:0 0 6px;padding:0;font-size:15px;font-weight:600;color:var(--soft)}.person+.person{margin-top:12px}
@@ -70,18 +74,68 @@ function sign(){out.hidden=true;
     if(r.role!=='parent'){location.href='./';return}
     localStorage.setItem(TK,r.token);show()}))}
 
-const KEY=['נכון מיד','נכון אחרי טעות','ראה את הפתרון'];
+/* ---------- results ---------- */
+const KEY=['נכון מיד','נכון אחרי טעות','לא נכון'];
+const kind=r=>r.shown?2:r.wrong?1:0; // the place in KEY
+const day=t=>new Date(t).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'});
+/* a lesson's line as text: {..} is maths, written left to right */
+function words(e,text){for(const p of String(text).split(/(\{[^}]*\})/))if(p){const m=p[0]==='{',x=el('bdi','',m?p.slice(1,-1).replace(/\/\//g,'/'):p);if(m)x.dir='ltr';e.append(x)}return e}
+function drawing([W,H,paths,texts,label]){const N='http://www.w3.org/2000/svg',g=document.createElementNS(N,'svg'),put=(t,a,x)=>{const e=document.createElementNS(N,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;g.append(e)};
+  g.setAttribute('viewBox',`0 0 ${W} ${H}`);g.setAttribute('width',W);g.setAttribute('role','img');g.setAttribute('aria-label',label);
+  for(const[d,stroke,w]of paths)put('path',{d,stroke,fill:'none','stroke-width':w||4,'stroke-linejoin':'round'});
+  for(const[x,y,t,z]of texts)put('text',{x,y,'font-size':z||20,'text-anchor':'middle',fill:'currentColor'},t);return g}
+function line(l){
+  if(Array.isArray(l))return words(el('p'),l[0]);
+  if(l.pic)return el('p','',`${l.pic[0]} כדורים כתומים, ${l.pic[1]} כדורים סגולים`);
+  if(l.svg)return drawing(l.svg);
+  if(l.two){const d=el('div','row');l.two.forEach((g,i)=>{const c=el('div');c.append(drawing(g.svg),el('p','',l.l[i]));d.append(c)});return d}
+  if(l.tab){const t=el('table');t.dir='ltr';for(const r of l.tab.filter(r=>r.some(x=>x!==''))){const w=t.insertRow();for(const x of r)w.insertCell().textContent=x}return t}
+  return words(el('p'),l.pick?l.pick.join(' / '):l.w)}
+/* an answer to read: numbers left to right; a circled line is written out */
+function reply(ask,a,right){const o=ask.q.find(l=>l.opt===a),p=el('p',right?'a':'c');if(o)words(p,o.w);else{const x=el('bdi','',a.replace(/ \| /g,' , '));if(/\d/.test(a))x.dir='ltr';p.append(x)}return p}
+const key=ask=>ask.n?ask.n.map(n=>n.toLocaleString('en')).join(' | '):ask.ok[0].replace(/\d{4,}/g,n=>(+n).toLocaleString('en'));
+function question(ask,n,r,test){
+  const box=el('li'),k=r?kind(r):-1;box.append(el('p','soft',`שאלה ${n}`),...ask.q.map(line));
+  if(!r){box.append(el('p','soft','עוד לא נפתרה'));return box}
+  box.append(el('p','state '+'abc'[k],test&&!k?'נכון':KEY[k]));
+  const ans=(t,...x)=>{const d=el('div','ans');d.append(el('span','soft',t),...x);box.append(d)};
+  if(r.tries.length)ans(r.tries.length>1?'התשובות, לפי הסדר:':'התשובה:',...r.tries.map((a,i)=>reply(ask,a,k<2&&i===r.tries.length-1)));
+  else if(k)box.append(el('p','soft','התשובה לא נשמרה. התשובות נשמרות מ־26.12.2026.'));
+  if(k===2)ans('התשובה הנכונה:',reply(ask,key(ask),true));
+  if(k&&ask.sol)ans('הדרך:',...ask.sol.split(/\s{3,}/).map(x=>words(el('p'),x)));
+  return box}
+const count=(rs,test)=>{const k=[0,0,0];for(const r of rs)k[kind(r)]++;const p=el('p','count');k.forEach((n,j)=>{if(n)p.append(el('span','abc'[j],`${test&&!j&&!k[1]?'נכון':KEY[j]}: ${n}`))});return{k,p}};
+/* one lesson, or one time the test was taken: asks, ids = the questions' places in the list, by = place -> result */
+function topic(title,asks,ids,by,test){
+  const rs=ids.map(i=>by.get(i)).filter(Boolean),N=asks.length,{k,p}=count(rs,test),any=rs.length>0;
+  const t=el(any?'details':'div','topic'+(test?'':k[2]?' c':k[1]?' b':k[0]?' a':'')),h=el(any?'summary':'div'),top=el('div','top2'),b=el('div','bar');
+  top.append(el('span','',title),el('span','',test&&rs.length===N?`ציון ${Math.round(k[0]/N*100)}`:`${rs.length} מתוך ${N}`));
+  k.forEach((x,j)=>{if(x){const i=el('i','abc'[j]);i.style.width=x/N*100+'%';b.append(i)}});h.append(top,b);if(any)h.append(p);t.append(h);
+  if(any)t.ontoggle=()=>{if(!t.open||t.lastChild!==h)return;const l=el('ol');asks.forEach((a,n)=>l.append(question(a,n+1,by.get(ids[n]),test)));t.append(l)};
+  return t}
+const places=rs=>new Map(rs.map(r=>[r.q,r])); // the last time an exercise was solved is the one that counts
+/* the test: the current one, a button to start it again, and the earlier ones */
+function exam(s,course,idea){
+  const all=s.results.filter(r=>r.course===course.id&&r.topic===idea.t),now=s.rounds.find(r=>r.course===course.id&&r.topic===idea.t)?.n||0,box=el('div','exam'),N=idea.asks.length;
+  const of=n=>all.filter(r=>r.round===n),last=rs=>day(Math.max(...rs.map(r=>r.at))),show1=(n,title)=>{const v=testOf(idea,n);return topic(title,v.asks,v.ids,places(of(n)),true)};
+  box.append(show1(now,idea.t+(of(now).length?' · '+last(of(now)):'')));
+  if(of(now).length)box.append(again(s,course,idea,places(of(now)).size,N));
+  else if(now)box.append(el('p','','המבחן החדש מוכן. הוא ייפתח בכניסה הבאה ללוח.'));
+  for(let n=now-1;n>=0;n--)if(of(n).length)box.append(show1(n,'מבחן קודם · '+last(of(n))));
+  return box}
+function again(s,course,idea,did,N){
+  const box=el('div'),b=el('button','quiet','מבחן מחדש');box.append(b);
+  b.onclick=()=>{const d=el('div'),y=el('button','','להתחיל מחדש'),n=el('button','quiet','ביטול'),r=el('div','row'),m=el('p','msg');m.setAttribute('role','alert');r.append(y,n);
+    d.append(el('p','',`${did<N?`המבחן הזה עוד לא נגמר (${did} מתוך ${N}). `:''}אותן ${N} שאלות, בסדר אחר ועם מספרים קצת שונים. התוצאות עד עכשיו נשמרות.`),r,m);box.replaceChildren(d);
+    n.onclick=()=>box.replaceChildren(b);
+    y.onclick=async()=>{y.disabled=true;try{await call('/restart',{id:s.id,course:course.id,topic:idea.t});show()}catch(e){m.textContent=said(e);y.disabled=false}}};
+  return box}
 function lessons(s,course,box){
-  const latest=new Map(),list=el('div');let total=0,sum=0;
-  for(const r of s.results)if(r.course===course.id)latest.set(r.topic+'|'+r.q,r); // the last time an exercise was solved is the one that counts
-  course.chapters.forEach((ch,n)=>{list.append(el('h3','',`${n+1}. ${ch.t}`));
-    for(const i of ch.ideas){const k=[0,0,0],N=i.asks.length;i.asks.forEach((_,q)=>{const r=latest.get(i.t+'|'+q);if(r)k[r.shown?2:r.wrong?1:0]++});
-      const did=k[0]+k[1]+k[2],worst=k[2]?' c':k[1]?' b':k[0]?' a':'';total+=N;sum+=did;
-      const t=el('div','topic'+worst),h=el('div'),b=el('div','bar');h.append(el('span','',i.t),el('span','',`${did} מתוך ${N}`));
-      b.setAttribute('role','img');b.setAttribute('aria-label',KEY.map((x,j)=>`${x}: ${k[j]}`).join(', '));
-      k.forEach((x,j)=>{if(x){const p=el('i','abc'[j]);p.style.width=x/N*100+'%';b.append(p)}});t.append(h,b);list.append(t)}});
-  const key=el('div','key');KEY.forEach((t,j)=>key.append(el('span','abc'[j],t)));
-  box.append(el('p','',`${course.name}: ${sum} מתוך ${total}`),key,list)}
+  const mine=s.results.filter(r=>r.course===course.id),list=el('div'),tests=[];let total=0,sum=0;
+  course.chapters.forEach((ch,n)=>{const plain=ch.ideas.filter(i=>!i.test);
+    for(const i of ch.ideas){total+=i.asks.length;sum+=new Set(mine.filter(r=>r.topic===i.t&&r.q<i.asks.length).map(r=>r.q)).size;if(i.test)tests.push(exam(s,course,i))}
+    if(plain.length)list.append(el('h3','',`${n+1}. ${ch.t}`),...plain.map(i=>topic(i.t,i.asks,i.asks.map((_,q)=>q),places(mine.filter(r=>r.topic===i.t)))))});
+  box.append(...tests,el('p','sum',`${course.name}: ${sum} מתוך ${total}`),list)}
 function student(s){
   const own=s.mine!==false,box=el('section');let into=box; // other families are folded, to keep the page short
   if(own)box.append(el('h2','',s.name));else{into=el('details');const t=el('summary');t.append(el('h2','',s.name));into.append(t);box.append(into)}

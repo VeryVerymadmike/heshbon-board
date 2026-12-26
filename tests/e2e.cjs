@@ -26,7 +26,7 @@ await K.context().setOffline(true);await K.click('#go');await K.waitForTimeout(3
 ok('queued offline',(await K.evaluate(()=>JSON.parse(localStorage.getItem('board-queue')).length))===1);
 await K.context().setOffline(false);await K.waitForFunction(()=>!localStorage.getItem('board-queue'),null,{timeout:8000});ok('sent when online',true);
 await P.reload();await P.waitForSelector('section');const t=await P.textContent('section'),rows=await P.$$eval('.topic',e=>e.slice(0,2).map(x=>x.className+x.querySelectorAll('.bar i').length));await P.click('.manage>summary');
-ok('scored orange, unscored empty',t.includes(': 1 מתוך 102')&&rows.join()==='topic b1,topic0',rows.join()+t.slice(0,200));await P.screenshot({path:'/tmp/t/parent.png',fullPage:true});
+ok('scored orange, unscored empty',t.includes(': 1 מתוך 102')&&rows.join()==='topic0,topic b1',rows.join()+t.slice(0,200));await P.screenshot({path:'/tmp/t/parent.png',fullPage:true});
 // second device gets the progress
 const K2=await ctx();await K2.goto(S);await K2.fill('[name=phone]','0523334444');await K2.fill('[name=pin]','2468');await K2.click('#login button');await K2.waitForFunction(()=>document.querySelector('#go')?.textContent==='ממשיכים'&&!document.querySelector('#login'));
 ok('second device resumes',(await K2.textContent('#zone')).includes('מה זה יחס'));

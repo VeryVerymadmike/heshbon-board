@@ -95,13 +95,13 @@ footer{flex-wrap:nowrap}
 <script src="audio/voice.js"></script>
 <script>{
 /* lessons.js holds the content: chapters > ideas > show, ex, asks */
-const CH=window.LESSONS,IDEAS=CH.flatMap(c=>c.ideas.map(i=>({...i,ch:c.t})));
+const CH=window.LESSONS,IDEAS=CH.flatMap(c=>c.ideas.map(i=>({...i,ch:c.t,...(i.test&&window.testOf(i,Account.test().round))})));
 
 const $=i=>document.getElementById(i),board=$('board'),zone=$('zone'),reply=$('reply'),tip=$('tip'),go=$('go'),more=$('more');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
-let run=0,idea=0,phase='start',q=0,wrong=0,strokes=[],S=null;
+let run=0,idea=0,phase='start',q=0,wrong=0,tries=[],strokes=[],S=null;
 
 /* ---------- voice ---------- */
 /* recorded lines: audio/voice.js gives voiceClips(text), the files to play for a spoken line, or null */
@@ -199,36 +199,50 @@ const done=new Set((store.get('board-done')||'').split('|').filter(Boolean));
 
 /* ---------- where he left off: kept on this device ---------- */
 function state(){if(phase==='start')return S;const k=JSON.stringify(strokes);
-  return{topic:idea<IDEAS.length?cur().t:'',idea,phase,q,wrong,done:[...done],ink:k.length<120000?k:'[]',typed:typed(),size:[board.clientWidth,board.clientHeight],at:Date.now()}}
+  return{topic:idea<IDEAS.length?cur().t:'',idea,phase,q,wrong,tries,done:[...done],ink:k.length<120000?k:'[]',typed:typed(),size:[board.clientWidth,board.clientHeight],at:Date.now()}}
 function save(){if(phase==='start')return;S=null;store.set('board-state',JSON.stringify(state()));Account.saved()}
 const valid=x=>x&&typeof x==='object'&&typeof x.at==='number'&&['show','ex','ask','done','free'].includes(x.phase);
 function resume(){ // back to the same step, exercise and writing
   const x=S;let k=IDEAS.findIndex(i=>i.t===x.topic);if(x.phase==='free')k=IDEAS.length;if(k<0)k=0;
   let at=x.phase,n=Number(x.q)||0,fresh=false;
+  if(IDEAS[k]?.test){open(k);if(phase==='ask'&&at==='ask'&&n===q)refill(x);return save()}
   if(k<IDEAS.length){const last=IDEAS[k].asks.length-1;if(n>last)n=last;
     if(at==='done'){fresh=true;if(n<last){at='ask';n++}else{k++;at='show'}}}
-  open(k);if(k<IDEAS.length&&(at==='ex'||at==='ask')){q=n;scene(at);if(at==='ask'&&!fresh&&Array.isArray(x.typed))boxes().forEach((b,i)=>b.value=String(x.typed[i]??''));if(at==='ask'&&!fresh&&x.wrong>0){wrong=x.wrong;if(wrong>=2)buttons('סיימתי','הראה לי')}}
+  open(k);if(k<IDEAS.length&&(at==='ex'||at==='ask')){q=n;scene(at);if(at==='ask'&&!fresh){refill(x);tries=Array.isArray(x.tries)?x.tries.map(String):[]}if(at==='ask'&&!fresh&&x.wrong>0){wrong=x.wrong;if(wrong>=2)buttons('סיימתי','הראה לי')}}
   if(!fresh&&x.size&&Math.abs(x.size[0]-board.clientWidth)<3&&Math.abs(x.size[1]-board.clientHeight)<60)try{const a=JSON.parse(x.ink);if(Array.isArray(a)&&a.every(l=>Array.isArray(l.p)&&l.p.length)){strokes=a;paint()}}catch{}
   save()}
-function solved(shown){Account.result(cur().t,q,wrong,shown);phase='done';$('ans').inert=true;buttons(nextLabel());if(q+1>=cur().asks.length){done.add(cur().t);topics()}save()}
+const refill=x=>{if(Array.isArray(x.typed))boxes().forEach((b,i)=>b.value=String(x.typed[i]??''))};
+function solved(shown){Account.result(cur().t,q,wrong,shown,tries.slice(-50));phase='done';$('ans').inert=true;buttons(nextLabel());if(q+1>=cur().asks.length){done.add(cur().t);topics()}save()}
+/* ---------- the test: one answer to each question, no hints, a grade at the end ---------- */
+const marks=()=>{const m=Account.test().marks;return cur().ids.map(i=>m[i])},left=()=>marks().findIndex(m=>m==null); // the first question without an answer; -1 when there is none
+function exam(){
+  q=left();if(q>=0&&marks().some(m=>m!=null))return scene('ask');
+  phase='show';typing();
+  if(q>=0){q=0;buttons('מתחילים');perform([{w:cur().t,c:'tag',s:cur().t+'.'},['{13} שאלות. תשובה אחת לכל שאלה','זה מבחן. שלוש עשרה שאלות, ותשובה אחת לכל שאלה.'],['בלי רמזים. הציון בסוף','אין רמזים. הציון מופיע בסוף.']],.85)}
+  else{const n=marks().length,good=marks().filter(m=>m).length;q=n-1;buttons('לוח חופשי');perform([{w:'הציון שלך',c:'tag',s:'זה הציון שלך.'},{w:`{${Math.round(good/n*100)}}`,c:'big'},{w:`${good} נכון · ${n-good} לא נכון`}],.85)}
+  save()}
+function mark(ok,b){ // only right or wrong
+  Account.result(cur().t,cur().ids[q],ok?0:1,!ok,tries);phase='done';$('ans').inert=true;
+  if(left()<0){done.add(cur().t);topics();buttons('לציון')}else buttons('השאלה הבאה');save();
+  if(ok)tick(b);return answer(ok?'נכון':'לא נכון',ok?'נכון.':'לא נכון.',ok)}
 const EX='דוגמה';
-function askLines(){const n=cur().asks.length,[p,e]=(Q().p||'').split('/');
+function askLines(){if(cur().test)return[[`שאלה ${q+1} מתוך ${cur().asks.length}`,'','tag'],...Q().q];const n=cur().asks.length,[p,e]=(Q().p||'').split('/');
   return[[[n>1?`תרגיל ${q+1} מתוך ${n}`:'תרגיל',p&&`עמוד ${p}`+(e?`, שאלה ${e}`:'')].filter(Boolean).join(' · '),'','tag'],...Q().q]}
 const nextLabel=()=>q+1<cur().asks.length?'תרגיל הבא':idea+1<IDEAS.length?'לנושא הבא':'לוח חופשי';
 function open(i){
-  strokes=[];paint();wrong=0;q=0;idea=i;typing();$('topic').value=i;
+  strokes=[];paint();wrong=0;tries=[];q=0;idea=i;typing();$('topic').value=i;
   if(i>=IDEAS.length){phase='free';buttons('חזרה לתרגול');perform([{w:'לוח חופשי',c:'tag',s:'כאן אפשר לכתוב ולפתור באצבע.'}],.35);return save()}
-  if(!cur().show)return scene('ask');
+  if(cur().test)return exam();
   phase='show';buttons('המשך');perform([{w:cur().t,c:'tag',s:cur().t+'.'},...cur().show],.85);save()}
 function scene(p){strokes=[];paint();phase=p;typing();
   if(p==='ex'){buttons('המשך');perform([[EX,'בוא נראה דוגמה.','tag'],...cur().ex],.85)}
-  else{wrong=0;buttons('סיימתי','רמז');perform(askLines(),.8)}save()}
+  else{wrong=0;tries=[];buttons('סיימתי',cur().test?'':'רמז');perform(askLines(),.8)}save()}
 function forward(){
   if(phase==='start')return S?resume():open(0);
-  if(phase==='show')return scene('ex');
+  if(phase==='show')return!cur().test?scene('ex'):left()<0?open(idea+1):scene('ask');
   if(phase==='ex')return scene('ask');
-  if(phase==='done'){if(q+1<cur().asks.length){q++;return scene('ask')}return open(idea+1)}
-  if(phase==='free'){const k=IDEAS.findIndex(i=>!done.has(i.t));return open(k<0?0:k)}
+  if(phase==='done'){if(Account.turn())return;if(cur().test)return exam();if(q+1<cur().asks.length){q++;return scene('ask')}return open(idea+1)}
+  if(phase==='free'){if(Account.turn())return;const k=IDEAS.findIndex(i=>!done.has(i.t));return open(k<0?0:k)}
   check()}
 go.onclick=forward;
 more.onclick=()=>{if(wrong>=2){solved(true);answer(Q().sol,Q().yes.replace(/^נכון\. /,'הנה הפתרון. '))}else answer('',Q().hint)};
@@ -297,19 +311,19 @@ function circled(){
     if(best>.3)sc.forEach((x,i)=>x>.3&&x>best*.6&&hits.add(T[i].v));
     else{const x=(g.a+g.c)/2,y=(g.b+g.d)/2,t=T.find(t=>x>t.a-16&&x<t.c+16&&y>t.b-12&&y<t.d+18);if(t)hits.add(t.v)}}
   return[...hits]}
-function right(b){solved();tick(b);return answer(Q().yes.split('. ')[0],Q().yes,true)}
-function miss(g){wrong++;if(wrong>=2)buttons('סיימתי','הראה לי');save();return answer('',g.hint||Q().hint)}
+function right(b){if(cur().test)return mark(true,b);solved();tick(b);return answer(Q().yes.split('. ')[0],Q().yes,true)}
+function miss(g){if(cur().test)return mark(false);wrong++;if(wrong>=2)buttons('סיימתי','הראה לי');save();return answer('',g.hint||Q().hint)}
 function check(){
   if(choice()){const pick=circled(),b=box();
     if(!pick.length)return answer('','הקף את התשובה באצבע, ואז לחץ שוב.');
     if(pick.length>1)return answer('','סימנת יותר מאחת. מחק, והקף רק תשובה אחת.');
-    finish();const g=grade(Q(),pick[0]);if(g.ok)return right({x:b.x+b.w/2-50,y:b.y+b.h+36,w:0,h:0}); // tick goes under the mark, clear of the other choices
+    finish();tries.push(pick[0]);const g=grade(Q(),pick[0]);if(g.ok)return right({x:b.x+b.w/2-50,y:b.y+b.h+36,w:0,h:0}); // tick goes under the mark, clear of the other choices
     strokes=[];paint();return miss(g)}
   const v=typed().map(x=>x.trim()),gap=v.findIndex(x=>!x);
   if(gap>=0){focusBox(boxes()[gap]);return answer('',v.length>1?'כתוב מספר בכל משבצת, ואז לחץ שוב.':'כתוב תשובה, ואז לחץ שוב.')}
-  const g=grade(Q(),v.join(' | '));
+  tries.push(v.join(' | '));const g=grade(Q(),v.join(' | '));
   if(g.ok)return right({x:0,y:board.clientHeight-110,w:0,h:0});
-  boxes().forEach(b=>b.old=1);focusBox(boxes()[0]);return miss(g)}
+  if(!cur().test){boxes().forEach(b=>b.old=1);focusBox(boxes()[0])}return miss(g)}
 /* a tap on a choice circles it */
 function tapped([x,y]){const B=cv.getBoundingClientRect();
   for(const e of zone.querySelectorAll('[data-v]')){const r=e.getBoundingClientRect(),a=r.left-B.left,b=r.top-B.top;
@@ -342,11 +356,12 @@ const sizer=new ResizeObserver(()=>{dpr=Math.min(2,devicePixelRatio||1);cv.width
 /* ---------- start ---------- */
 function welcome(){
   const t=S?S.topic||'לוח חופשי':'';if(S){const k=IDEAS.findIndex(i=>i.t===S.topic);idea=k<0?IDEAS.length:k;$('topic').value=idea}
-  const n=S&&S.phase==='ask'?`, תרגיל ${(Number(S.q)||0)+1}`:'';
-  lay([{w:'היי!'},{w:'{3:2}',c:'big'},{pic:[3,2]},{w:S?'ממשיכים: '+t+n:'היום: מה זה יחס?'}],.85);finish();buttons(S?'ממשיכים':'בוא נתחיל')}
+  const fresh=S&&IDEAS[idea]?.test&&!marks().some(m=>m!=null); // a test not begun yet
+  const n=S&&S.phase==='ask'&&!fresh?`, תרגיל ${(Number(S.q)||0)+1}`:'';
+  lay([{w:'היי!'},{w:'{3:2}',c:'big'},{pic:[3,2]},{w:fresh?'מבחן: '+t:S?'ממשיכים: '+t+n:'היום: מה זה יחס?'}],.85);finish();buttons(S&&!fresh?'ממשיכים':'בוא נתחיל')}
 {let x=null;try{x=JSON.parse(store.get('board-state'))}catch{}
   if(valid(x)){S=x;for(const t of Array.isArray(x.done)?x.done:[])done.add(String(t));topics()}
-  welcome();sizer.observe(board);document.fonts?.ready.then(()=>fit());Account.start(()=>phase==='start');
+  welcome();sizer.observe(board);document.fonts?.ready.then(()=>fit());Account.start(()=>phase==='start',()=>phase!=='ask');
   // never in the middle of an exercise or while signing in; his place is saved
   window.keepFresh?.(()=>(phase==='start'||phase==='done')&&![...document.querySelectorAll('#login input')].some(i=>i.value))}
 }</script></body></html>

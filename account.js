@@ -10,24 +10,33 @@ window.api=async(path,body,token,keepalive)=>{
 window.apiText=e=>({offline:'אין חיבור לאינטרנט. נסה שוב.',wrong_login:'המספר או הקוד לא נכונים.',locked:`יותר מדי ניסיונות. נסה שוב בעוד ${e.minutes} דקות.`,bad_phone:'מספר הטלפון לא תקין.',bad_pin:'הקוד קצר מדי, או שיש בו תווים שאינם ספרות.',exists:'כבר רשום.',signed_out:'צריך להיכנס שוב.'})[e.code]||'משהו השתבש. נסה שוב.';
 
 window.Account=(()=>{
-  const COURSE='ratio';
+  const COURSE='ratio',TEST='תרגול מסכם'; // TEST: the lesson that is a test
   const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
   const on=()=>!!window.API,token=()=>get('board-token'),queue=()=>get('board-queue')||[];
   const doneList=()=>{try{return(localStorage.getItem('board-done')||'').split('|').filter(Boolean)}catch{return[]}};
-  let timer=0,busy=false,again=false;
+  /* the test on this phone: which time it is, and the questions answered: place in the list -> 1 right, 0 wrong */
+  const test=()=>get('board-test')||{round:0,marks:{}},ask=token=>window.api(`/progress?course=${COURSE}&test=${encodeURIComponent(TEST)}`,null,token);
+  let timer=0,busy=false,again=false,late=null;
   const slim=s=>s&&typeof s.at==='number'&&s.phase?{topic:String(s.topic||''),phase:s.phase,q:Number(s.q)||0,wrong:Number(s.wrong)||0,at:Math.round(s.at)}:null;
   async function push(leaving){
     if(!on()||!token()||document.getElementById('login')?.tagName==='DIV')return;if(busy&&!leaving){again=true;return}
     busy=true;clearTimeout(timer);
     const s=get('board-state'),results=queue().slice(0,100),done=[...new Set([...doneList(),...(Array.isArray(s?.done)?s.done.map(String):[])])];
-    try{await window.api('/progress',{course:COURSE,state:slim(s),done,results},token(),leaving);
+    try{await window.api('/progress',{course:COURSE,state:slim(s),done,results,test:{topic:TEST,round:test().round}},token(),leaving);
       const sent=new Set(results.map(r=>r.id)),left=queue().filter(r=>!sent.has(r.id));set('board-queue',left.length?left:null);if(left.length&&results.length)again=true}
     catch(e){if(e.code==='signed_out'){set('board-token',null);if(!leaving)login()}}
     busy=false;if(again){again=false;soon()}}
   const soon=()=>{if(!on())return;clearTimeout(timer);timer=setTimeout(push,2500)};
   /* what the server knows is added to this phone; the newer place wins. Returns true when something changed */
   function merge(r){
-    let changed=false;const s=get('board-state'),here=[...new Set([...doneList(),...(Array.isArray(s?.done)?s.done.map(String):[])])],all=[...new Set([...here,...r.done])];
+    let changed=false;const old=test(),now=r.test||old;
+    if(now.round>old.round){ // a parent restarted the test: it opens next, unless another phone has begun it
+      try{localStorage.setItem('board-done',doneList().filter(t=>t!==TEST).join('|'))}catch{}
+      const s=get('board-state');if(s)set('board-state',{...s,done:(Array.isArray(s.done)?s.done:[]).filter(t=>t!==TEST)});
+      set('board-test',{round:now.round,marks:Object.fromEntries(now.marks)});changed=true;
+      if(!now.marks.length){set('board-state',{topic:TEST,phase:'show',q:0,wrong:0,at:Date.now(),done:[...new Set([...doneList(),...r.done])],ink:'[]'});return true}}
+    else if(now.round===old.round){const m={...Object.fromEntries(now.marks||[]),...old.marks};if(r.test&&Object.keys(m).length>Object.keys(old.marks).length){set('board-test',{round:old.round,marks:m});changed=true}}
+    const s=get('board-state'),here=[...new Set([...doneList(),...(Array.isArray(s?.done)?s.done.map(String):[])])],all=[...new Set([...here,...r.done])];
     if(all.length>here.length){try{localStorage.setItem('board-done',all.join('|'))}catch{}changed=true}
     if(r.state&&!(s&&s.at>=r.state.at)){set('board-state',{...r.state,done:all,ink:'[]'});changed=true}
     return changed}
@@ -43,18 +52,25 @@ window.Account=(()=>{
         if(r.role==='parent'){location.href='parent.html';return}
         if(!r.courses.includes(COURSE)){set('board-token',r.token);return empty()}
         const before=get('board-user'); // progress already on this phone goes to the first student who signs in here
-        if(before&&before!==r.id){set('board-state',null);set('board-queue',null);try{localStorage.removeItem('board-done')}catch{}}
+        if(before&&before!==r.id){set('board-state',null);set('board-queue',null);set('board-test',null);try{localStorage.removeItem('board-done')}catch{}}
         set('board-user',r.id);set('board-token',r.token);
-        merge(await window.api('/progress?course='+COURSE,null,r.token));await push();location.reload()}
+        merge(await ask(r.token));await push();location.reload()}
       catch(x){m.textContent=window.apiText(x);b.disabled=false}}}
-  return{COURSE,
+  return{COURSE,TEST,test,
     /* the page calls these */
     saved:soon,
-    result(topic,q,wrong,shown){if(!on())return;set('board-queue',[...queue(),{id:crypto.randomUUID(),topic,q,wrong,shown:!!shown,at:Date.now()}]);soon()},
-    async start(untouched){
+    /* tries: the answers given, the right one last */
+    result(topic,q,wrong,shown,tries){
+      const t=test();if(topic===TEST)set('board-test',{round:t.round,marks:{...t.marks,[q]:wrong||shown?0:1}});
+      if(!on())return;set('board-queue',[...queue(),{id:crypto.randomUUID(),topic,q,wrong,shown:!!shown,round:topic===TEST?t.round:0,tries,at:Date.now()}]);soon()},
+    /* between exercises: true when a restarted test was waiting for this one to end, and the page is about to reload */
+    turn(){if(!late)return false;merge(late);location.reload();return true},
+    /* untouched(): nothing begun since the page opened. free(): not in the middle of an exercise */
+    async start(untouched,free){
       if(!on())return;if(!token())return login();
-      addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push(true)});addEventListener('online',soon);
-      try{const r=await window.api('/progress?course='+COURSE,null,token());if(untouched()&&merge(r))return location.reload()}
+      const restarted=r=>{if(!(r.test?.round>test().round))return false;if(free()){merge(r);location.reload()}else late=r;return true};
+      addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push(true);else if(token())ask(token()).then(restarted).catch(()=>{})});addEventListener('online',soon);
+      try{const r=await ask(token());if(untouched()){if(merge(r))return location.reload()}else restarted(r)}
       catch(e){if(e.code==='signed_out'){set('board-token',null);return login()}if(e.code==='no_course')return empty()}
       soon()}}
 })();
