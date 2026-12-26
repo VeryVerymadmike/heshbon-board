@@ -26,8 +26,14 @@ button.quiet{background:none;color:var(--pen);border:1px solid var(--line)}butto
 .bar{display:flex;height:12px;border:1px solid currentColor;border-radius:6px;overflow:hidden;margin-top:4px}.bar i{height:100%;background:currentColor}
 .key{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:4px;font-weight:600}
 .a{color:var(--ok)}.b{color:var(--mid)}.c{color:var(--bad)}
-summary{cursor:pointer;color:var(--soft);padding:10px 0}.who{margin-top:14px;font-weight:600}.who+.row{margin-top:6px}.grow{border-top:1px solid var(--line);padding-top:14px}.told{font-weight:600}.main{width:100%;margin:10px 0 16px}summary h2{display:inline}
-details form.card{border:0;padding:0;margin:16px 0;background:none}
+summary{cursor:pointer;color:var(--soft);padding:10px 0}.told{font-weight:600}.told:not(:empty){margin-bottom:12px}
+.group{margin-top:20px}.group h3,legend{margin:0 0 6px;padding:0;font-size:15px;font-weight:600;color:var(--soft)}.person+.person{margin-top:12px}
+.line{display:flex;align-items:center;gap:8px}.line>div{flex:1;min-width:0;line-height:1.35}.line button{padding:0 12px}
+.grow{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+fieldset{border:0;margin:0;padding:0;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}fieldset label{font-size:15px}fieldset [name=name],label:has([name=name]),label.check{grid-column:1/-1}
+.black{width:100%;height:52px;background:#000;color:#fff;border:1px solid light-dark(#000,#cbb5ac)}
+summary h2{display:inline}
+details form.card{border:0;padding:0;margin:20px 0 0;background:none;gap:26px}details form.card .msg:empty{display:none}details form.card button+button{margin-top:-16px}
 label.check{display:flex;align-items:center;gap:10px}label.check input{width:22px;height:22px}
 </style></head><body>
 <div class="top"><h1>דף הורה</h1><button class="quiet" id="out" hidden>יציאה</button></div>
@@ -44,17 +50,19 @@ const call=async(p,b)=>{try{return await api(p,b,token())}catch(e){if(e.code==='
 /* messages of this page only */
 const said=e=>({exists:'הטלפון של הילד/ה כבר רשום.',parent_exists:'הטלפון של ההורה כבר רשום. אח או אחות מוסיפים בתוך המשפחה.',same_phone:'לילד/ה ולהורה צריכים להיות טלפונים שונים.'})[e.code]||apiText(e);
 
+/* a string among the fields starts a group under that heading; the check boxes join the last group */
 function form(title,fields,button,send,checks=[]){
-  const f=el('form','card');if(title)f.append(el('h2','',title));
-  for(const[name,label,o]of fields){const l=el('label','',label),i=el('input');i.name=name;i.required=true;Object.assign(i,o);if(o.type!=='text')i.dir='ltr';l.append(i);f.append(l)}
-  checks.forEach((c,i)=>{const l=el('label','check'),x=el('input');x.type='checkbox';x.name='c'+i;l.append(x,c.name);f.append(l)});
+  const f=el('form','card');let into=f;if(title)f.append(el('h2','',title));
+  for(const x of fields){if(typeof x==='string'){into=el('fieldset');into.append(el('legend','',x));f.append(into);continue}const[name,label,o]=x;const l=el('label','',label),i=el('input');i.name=name;i.required=true;Object.assign(i,o);if(o.type!=='text')i.dir='ltr';l.append(i);into.append(l)}
+  checks.forEach((c,i)=>{const l=el('label','check'),x=el('input');x.type='checkbox';x.name='c'+i;l.append(x,c.name);into.append(l)});
   const m=el('p','msg'),b=el('button','',button);m.setAttribute('role','alert');f.append(m,b);
   f.onsubmit=async e=>{e.preventDefault();b.disabled=true;m.textContent='';try{await send(Object.fromEntries(new FormData(f)),f)}catch(x){m.textContent=said(x)}b.disabled=false};
   return f}
 const PHONE=['phone','מספר טלפון',{type:'tel',inputMode:'tel',autocomplete:'username'}];
 const pin=(label,auto,name='pin')=>[name,label,{type:'password',inputMode:'numeric',minLength:4,maxLength:8,autocomplete:auto}];
-const PARENT=[['parentPhone','טלפון של ההורה',{type:'tel',inputMode:'tel',autocomplete:'off'}],pin('קוד להורה (4 עד 8 ספרות)','new-password','parentPin')];
-const CHILD=[['name','שם או כינוי של הילד/ה',{type:'text',maxLength:30,autocomplete:'off'}],['phone','טלפון של הילד/ה',{type:'tel',inputMode:'tel',autocomplete:'off'}],pin('קוד לילד/ה (4 עד 8 ספרות)','new-password')];
+const tel=(name,label)=>[name,label,{type:'tel',inputMode:'tel',autocomplete:'off'}],CODE='קוד (4 עד 8 ספרות)';
+const PARENT=[tel('parentPhone','טלפון'),pin(CODE,'new-password','parentPin')];
+const CHILD=[['name','שם או כינוי',{type:'text',maxLength:30,autocomplete:'off'}],tel('phone','טלפון'),pin(CODE,'new-password')];
 function sign(){out.hidden=true;
   if(!window.API)return main.replaceChildren(el('p','','הדף עדיין לא מחובר.'));
   main.replaceChildren(form('כניסה',[PHONE,pin('קוד','current-password')],'כניסה',async v=>{
@@ -79,32 +87,38 @@ function student(s){
   if(own)box.append(el('h2','',s.name));else{into=el('details');const t=el('summary');t.append(el('h2','',s.name));into.append(t);box.append(into)}
   const has=COURSES.filter(c=>s.courses.includes(c.id));has.forEach(c=>lessons(s,c,into));if(!has.length)into.append(el('p','','אין עדיין שיעורים.'));
   return box}
-/* one person's buttons: a new code, or removal after a second press */
-function person(title,id,remove,ask){
-  const box=el('div'),row=el('div','row'),np=el('button','quiet','קוד חדש'),rm=el('button','quiet bad','מחיקה'),slot=el('div');
-  row.append(np,rm);box.append(title,row,slot);
+/* one person: who, a new code, and removal after a second press */
+function person(name,tail,id,remove,ask){
+  const box=el('div','person'),row=el('div','line'),who=el('div'),np=el('button','quiet','קוד חדש'),rm=el('button','quiet bad','מחיקה'),slot=el('div');
+  if(name)who.append(el('b','',name));who.append(el('div','soft',`טלפון שמסתיים ב־${tail}`));row.append(who,np,rm);box.append(row,slot);
   np.onclick=()=>slot.replaceChildren(form('',[pin('קוד חדש (4 עד 8 ספרות)','new-password')],'שמירה',async v=>{await call('/pin',{...v,id});slot.replaceChildren(el('p','','הקוד הוחלף. צריך להיכנס מחדש.'))}));
   rm.onclick=()=>{const d=el('div'),y=el('button','quiet bad','למחוק לתמיד'),n=el('button','quiet','ביטול'),r=el('div','row');r.append(y,n);d.append(el('p','',ask),r);slot.replaceChildren(d);n.onclick=()=>slot.replaceChildren();y.onclick=async()=>{y.disabled=true;try{await remove();show('נמחק.')}catch(e){d.append(el('p','msg',said(e)));y.disabled=false}}};
   return{box,row,slot}}
 /* a button that opens its form below; closes the others in the same place */
 function opener(label,slot,make){const b=el('button','quiet',label);b.onclick=()=>slot.replaceChildren(make());return b}
-const childForm=(title,first,path,more,done)=>form(title,[...first,...CHILD],'הוספה',async(v,f)=>{await call(path,{...v,...more,courses:COURSES.filter((c,i)=>f['c'+i].checked).map(c=>c.id)});show(done)},COURSES);
+const childForm=(fields,button,path,more,done)=>form('',fields,button,async(v,f)=>{await call(path,{...v,...more,courses:COURSES.filter((c,i)=>f['c'+i].checked).map(c=>c.id)});show(done)},COURSES);
 function family(kids){ // no kids: the managers' own family before it has any
   const box=el('section'),row=el('div','row'),slot=el('div'),own=!kids.length||kids[0].mine,parents=kids[0]?.parents||[];
+  const group=(title,people)=>{if(!people.length)return;const g=el('div','group');g.append(el('h3','',title),...people);box.append(g)};
   box.append(el('h2','',own?'המשפחה שלי':'משפחה'));
-  for(const s of kids)box.append(person(el('p','who',`${s.name} · טלפון שמסתיים ב־${s.tail}`),s.id,()=>call('/students/remove',{id:s.id}),`למחוק את ${s.name} ואת כל ההתקדמות?`+(!own&&kids.length===1?' גם ההורים יימחקו.':'')).box);
-  for(const x of parents){const p=person(el('p','who',`הורה · טלפון שמסתיים ב־${x.tail}`),x.id,()=>call('/parents/remove',{id:x.id}),'למחוק את ההורה הזה?');if(!own&&parents.length===1)p.row.lastChild.remove();box.append(p.box)}
-  row.append(opener('הוספת אח/אחות',slot,()=>childForm('הוספת אח/אחות',[],'/students',kids.length?{sibling:kids[0].id}:{},'נוסף למשפחה.')));
-  if(kids.length)row.append(opener('הוספת הורה',slot,()=>form('הוספת הורה',PARENT,'הוספה',async v=>{await call('/parents',{...v,id:kids[0].id});show('ההורה נוסף.')})));
+  group(parents.length>1?'הורים':'הורה',parents.map(x=>{const p=person('',x.tail,x.id,()=>call('/parents/remove',{id:x.id}),'למחוק את ההורה הזה?');if(!own&&parents.length===1)p.row.lastChild.remove();return p.box}));
+  group(kids.length>1?'ילדים':'ילד/ה',kids.map(s=>person(s.name,s.tail,s.id,()=>call('/students/remove',{id:s.id}),`למחוק את ${s.name} ואת כל ההתקדמות?`+(!own&&kids.length===1?' גם ההורים יימחקו.':'')).box));
+  row.append(opener('הוספת אח/אחות',slot,()=>childForm(['אח/אחות',...CHILD],'הוספה','/students',kids.length?{sibling:kids[0].id}:{},'נוסף למשפחה.')));
+  if(kids.length)row.append(opener('הוספת הורה',slot,()=>form('',['הורה נוסף',...PARENT],'הוספה',async v=>{await call('/parents',{...v,id:kids[0].id});show('ההורה נוסף.')})));
   row.classList.add('grow');box.append(row,slot);return box}
+/* the button under the cards, and the empty card it opens */
+function newFamily(){
+  const box=el('div'),open=el('button','black','הוספת משפחה חדשה');box.append(open);
+  open.onclick=()=>{const card=el('section'),f=childForm(['הורה',...PARENT,'ילד/ה',...CHILD],'הוספת משפחה','/families',{},'המשפחה נוספה. ההורה נכנס בדף הזה, והילד/ה בלוח.'),no=el('button','quiet','ביטול');
+    no.type='button';no.onclick=()=>box.replaceChildren(open);f.append(no);card.append(el('h2','','משפחה חדשה'),f);box.replaceChildren(card);card.scrollIntoView({block:'start'})};
+  return box}
 async function show(note){
   main.replaceChildren(el('p','soft','טוען…'));out.hidden=false;
   let r;try{r=await call('/report')}catch(e){if(token()){const b=el('button','','נסה שוב');b.onclick=()=>show();main.replaceChildren(el('p','msg',said(e)),b)}return}
   main.replaceChildren(...r.students.map(student));if(!r.manager)return;
-  const more=el('details','manage'),told=el('p','told',note||''),slot=el('div'),others=new Map();told.setAttribute('role','status');more.open=!!note;
+  const more=el('details','manage'),told=el('p','told',note||''),others=new Map();told.setAttribute('role','status');more.open=!!note;
   for(const s of r.students)if(!s.mine){const k=s.parents[0]?.id||s.id;others.set(k,[...(others.get(k)||[]),s])}
-  const add=opener('הוספת משפחה',slot,()=>childForm('הוספת משפחה',PARENT,'/families',{},'המשפחה נוספה. ההורה נכנס בדף הזה, והילד/ה בלוח.'));add.className='main';
-  more.append(el('summary','','ניהול משפחות'),told,add,slot,family(r.students.filter(s=>s.mine)),...[...others.values()].map(family));
+  more.append(el('summary','','ניהול משפחות'),told,family(r.students.filter(s=>s.mine)),...[...others.values()].map(family),newFamily());
   main.append(more);if(note)more.scrollIntoView()}
 out.onclick=async()=>{try{await api('/logout',{},token())}catch{}localStorage.removeItem(TK);sign()};
 token()?show():sign();
