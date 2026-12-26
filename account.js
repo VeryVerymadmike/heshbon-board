@@ -1,0 +1,60 @@
+/* Login and private progress. API is the address of the service in api/; while it is empty the board works without login. */
+window.API='';
+window.api=async(path,body,token,keepalive)=>{
+  let r,d={};
+  try{r=await fetch(window.API+path,{method:body?'POST':'GET',keepalive:!!keepalive,headers:{...(body&&{'Content-Type':'application/json'}),...(token&&{Authorization:'Bearer '+token})},body:body&&JSON.stringify(body)})}
+  catch{throw Object.assign(new Error('offline'),{code:'offline'})}
+  try{d=await r.json()}catch{}
+  if(!r.ok)throw Object.assign(new Error(d.error||'server'),{code:d.error||'server',minutes:d.minutes});
+  return d};
+window.apiText=e=>({offline:'אין חיבור לאינטרנט. נסה שוב.',wrong_login:'המספר או הקוד לא נכונים.',locked:`יותר מדי ניסיונות. נסה שוב בעוד ${e.minutes} דקות.`,bad_phone:'מספר הטלפון לא תקין.',bad_pin:'הקוד קצר מדי, או שיש בו תווים שאינם ספרות.',exists:'כבר רשום.',signed_out:'צריך להיכנס שוב.'})[e.code]||'משהו השתבש. נסה שוב.';
+
+window.Account=(()=>{
+  const COURSE='ratio';
+  const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
+  const on=()=>!!window.API,token=()=>get('board-token'),queue=()=>get('board-queue')||[];
+  const doneList=()=>{try{return(localStorage.getItem('board-done')||'').split('|').filter(Boolean)}catch{return[]}};
+  let timer=0,busy=false,again=false;
+  const slim=s=>s&&typeof s.at==='number'&&s.phase?{topic:String(s.topic||''),phase:s.phase,q:Number(s.q)||0,wrong:Number(s.wrong)||0,at:Math.round(s.at)}:null;
+  async function push(leaving){
+    if(!on()||!token()||document.getElementById('login')?.tagName==='DIV')return;if(busy&&!leaving){again=true;return}
+    busy=true;clearTimeout(timer);
+    const s=get('board-state'),results=queue().slice(0,100),done=[...new Set([...doneList(),...(Array.isArray(s?.done)?s.done.map(String):[])])];
+    try{await window.api('/progress',{course:COURSE,state:slim(s),done,results},token(),leaving);
+      const sent=new Set(results.map(r=>r.id)),left=queue().filter(r=>!sent.has(r.id));set('board-queue',left.length?left:null);if(left.length&&results.length)again=true}
+    catch(e){if(e.code==='signed_out'){set('board-token',null);if(!leaving)login()}}
+    busy=false;if(again){again=false;soon()}}
+  const soon=()=>{if(!on())return;clearTimeout(timer);timer=setTimeout(push,2500)};
+  /* what the server knows is added to this phone; the newer place wins. Returns true when something changed */
+  function merge(r){
+    let changed=false;const s=get('board-state'),here=[...new Set([...doneList(),...(Array.isArray(s?.done)?s.done.map(String):[])])],all=[...new Set([...here,...r.done])];
+    if(all.length>here.length){try{localStorage.setItem('board-done',all.join('|'))}catch{}changed=true}
+    if(r.state&&!(s&&s.at>=r.state.at)){set('board-state',{...r.state,done:all,ink:'[]'});changed=true}
+    return changed}
+  /* signed in, but these lessons are not this student's */
+  function empty(){const d=document.createElement('div');d.id='login';const h=document.createElement('h2');h.textContent='השיעורים שלך עוד לא מוכנים';const b=document.createElement('button');b.textContent='כניסה אחרת';b.onclick=()=>{set('board-token',null);location.reload()};d.append(h,b);cover(d)}
+  const cover=f=>{document.getElementById('login')?.remove();document.body.append(f);for(const e of document.body.children)if(e!==f)e.inert=true};
+  async function login(){
+    if(document.getElementById('login'))return;
+    const f=document.createElement('form');f.id='login';f.innerHTML=`<h2>כניסה ללוח</h2><label>מספר טלפון<input name="phone" type="tel" inputmode="tel" autocomplete="username" dir="ltr" required></label><label>קוד<input name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" dir="ltr" required></label><p role="alert"></p><button>כניסה</button>`;
+    cover(f);
+    f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button'),m=f.querySelector('[role=alert]');b.disabled=true;m.textContent='';
+      try{const r=await window.api('/login',{phone:f.phone.value,pin:f.pin.value});
+        if(r.role==='parent'){location.href='parent.html';return}
+        if(!r.courses.includes(COURSE)){set('board-token',r.token);return empty()}
+        const before=get('board-user'); // progress already on this phone goes to the first student who signs in here
+        if(before&&before!==r.id){set('board-state',null);set('board-queue',null);try{localStorage.removeItem('board-done')}catch{}}
+        set('board-user',r.id);set('board-token',r.token);
+        merge(await window.api('/progress?course='+COURSE,null,r.token));await push();location.reload()}
+      catch(x){m.textContent=window.apiText(x);b.disabled=false}}}
+  return{COURSE,
+    /* the page calls these */
+    saved:soon,
+    result(topic,q,wrong,shown){if(!on())return;set('board-queue',[...queue(),{id:crypto.randomUUID(),topic,q,wrong,shown:!!shown,at:Date.now()}]);soon()},
+    async start(untouched){
+      if(!on())return;if(!token())return login();
+      addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push(true)});addEventListener('online',soon);
+      try{const r=await window.api('/progress?course='+COURSE,null,token());if(untouched()&&merge(r))return location.reload()}
+      catch(e){if(e.code==='signed_out'){set('board-token',null);return login()}if(e.code==='no_course')return empty()}
+      soon()}}
+})();

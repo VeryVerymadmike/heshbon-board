@@ -69,6 +69,10 @@ footer{flex-wrap:nowrap}
 #keys{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;direction:ltr}
 #keys button{height:46px;padding:0;font-size:22px}
 #keys button:active{background:#dfe5f3}
+#login{position:fixed;inset:0;z-index:9;background:var(--wall);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px max(24px,calc(50vw - 180px))}
+#login h2{margin:0;font-size:26px;text-align:center}#login label{display:grid;gap:4px;font-weight:600}
+#login input{height:52px;width:100%;border:0;border-radius:10px;background:#fff;color:var(--pen);font:600 22px inherit;font-family:inherit;text-align:center;-webkit-user-select:text;user-select:text}
+#login input:focus-visible{outline:3px solid #ffd23e}#login p{margin:0;min-height:1.4em;text-align:center;font-weight:600}#login button{height:52px;background:var(--pen);color:#fff;font-size:20px}
 @media(max-width:520px){footer .tool{width:44px}#go{min-width:112px}h1{display:none}#topic{flex:1}}
 @media(max-height:480px) and (orientation:landscape){body.typing{display:grid;grid-template:auto 1fr auto auto/1fr 310px;column-gap:10px}body.typing header{grid-column:1/3}body.typing #board{grid-row:2/5}body.typing #ans{grid-column:2;grid-row:2;align-self:center}body.typing #say{grid-column:2}body.typing footer{grid-column:2}body.typing #keys button{height:38px}body.typing #boxes input{height:42px}.tool{width:40px}#go{min-width:90px}}
 @media(max-height:480px){#say{min-height:1.4em;font-size:15px}body{gap:5px;padding-block:5px}}
@@ -85,6 +89,7 @@ footer{flex-wrap:nowrap}
 <footer><div>
 <button class="tool" id="wipe" aria-label="ניקוי הלוח" hidden><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h20M12 8V4h6v4M7 8l2 18h12l2-18M13 13v8M17 13v8"/></svg></button>
 </div><div><button id="more" hidden></button><button id="go">בוא נתחיל</button></div></footer>
+<script src="account.js"></script>
 <script src="lessons.js"></script>
 <script src="audio/voice-list.js"></script>
 <script src="audio/voice.js"></script>
@@ -195,7 +200,7 @@ const done=new Set((store.get('board-done')||'').split('|').filter(Boolean));
 /* ---------- where he left off: kept on this device ---------- */
 function state(){if(phase==='start')return S;const k=JSON.stringify(strokes);
   return{topic:idea<IDEAS.length?cur().t:'',idea,phase,q,wrong,done:[...done],ink:k.length<120000?k:'[]',typed:typed(),size:[board.clientWidth,board.clientHeight],at:Date.now()}}
-function save(){if(phase==='start')return;S=null;store.set('board-state',JSON.stringify(state()))}
+function save(){if(phase==='start')return;S=null;store.set('board-state',JSON.stringify(state()));Account.saved()}
 const valid=x=>x&&typeof x==='object'&&typeof x.at==='number'&&['show','ex','ask','done','free'].includes(x.phase);
 function resume(){ // back to the same step, exercise and writing
   const x=S;let k=IDEAS.findIndex(i=>i.t===x.topic);if(x.phase==='free')k=IDEAS.length;if(k<0)k=0;
@@ -205,7 +210,7 @@ function resume(){ // back to the same step, exercise and writing
   open(k);if(k<IDEAS.length&&(at==='ex'||at==='ask')){q=n;scene(at);if(at==='ask'&&!fresh&&Array.isArray(x.typed))boxes().forEach((b,i)=>b.value=String(x.typed[i]??''));if(at==='ask'&&!fresh&&x.wrong>0){wrong=x.wrong;if(wrong>=2)buttons('סיימתי','הראה לי')}}
   if(!fresh&&x.size&&Math.abs(x.size[0]-board.clientWidth)<3&&Math.abs(x.size[1]-board.clientHeight)<60)try{const a=JSON.parse(x.ink);if(Array.isArray(a)&&a.every(l=>Array.isArray(l.p)&&l.p.length)){strokes=a;paint()}}catch{}
   save()}
-function solved(){phase='done';$('ans').inert=true;buttons(nextLabel());if(q+1>=cur().asks.length){done.add(cur().t);topics()}save()}
+function solved(shown){Account.result(cur().t,q,wrong,shown);phase='done';$('ans').inert=true;buttons(nextLabel());if(q+1>=cur().asks.length){done.add(cur().t);topics()}save()}
 const EX='דוגמה';
 function askLines(){const n=cur().asks.length,[p,e]=(Q().p||'').split('/');
   return[[[n>1?`תרגיל ${q+1} מתוך ${n}`:'תרגיל',p&&`עמוד ${p}`+(e?`, שאלה ${e}`:'')].filter(Boolean).join(' · '),'','tag'],...Q().q]}
@@ -226,7 +231,7 @@ function forward(){
   if(phase==='free'){const k=IDEAS.findIndex(i=>!done.has(i.t));return open(k<0?0:k)}
   check()}
 go.onclick=forward;
-more.onclick=()=>{if(wrong>=2){solved();answer(Q().sol,Q().yes.replace(/^נכון\. /,'הנה הפתרון. '))}else answer('',Q().hint)};
+more.onclick=()=>{if(wrong>=2){solved(true);answer(Q().sol,Q().yes.replace(/^נכון\. /,'הנה הפתרון. '))}else answer('',Q().hint)};
 $('again').onclick=()=>{if(last)perform(...last)};
 function topics(){const sel=$('topic');sel.textContent='';let k=0;
   CH.forEach((c,n)=>{const g=document.createElement('optgroup');g.label=`${n+1}. ${c.t}`;for(const x of c.ideas)g.append(new Option((done.has(x.t)?'✓ ':'')+x.t,k++));sel.append(g)});
@@ -341,5 +346,5 @@ function welcome(){
   lay([{w:'היי!'},{w:'{3:2}',c:'big'},{pic:[3,2]},{w:S?'ממשיכים: '+t+n:'היום: מה זה יחס?'}],.85);finish();buttons(S?'ממשיכים':'בוא נתחיל')}
 {let x=null;try{x=JSON.parse(store.get('board-state'))}catch{}
   if(valid(x)){S=x;for(const t of Array.isArray(x.done)?x.done:[])done.add(String(t));topics()}
-  welcome();sizer.observe(board);document.fonts?.ready.then(()=>fit())}
+  welcome();sizer.observe(board);document.fonts?.ready.then(()=>fit());Account.start(()=>phase==='start')}
 }</script></body></html>
