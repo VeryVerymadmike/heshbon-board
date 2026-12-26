@@ -8,7 +8,7 @@ const br=await chromium.launch(),errs=[];const ctx=async()=>{const c=await br.ne
 const P=await ctx();
 await P.goto(S+'parent.html');
 await P.fill('[name=phone]','+972 50-1112222');await P.fill('[name=pin]','6543');await P.click('form button');await P.waitForSelector('.manage>summary');await P.click('.manage>summary');
-await P.fill('[name=name]','תלמיד');await P.fill('[name=phone]','0523334444');await P.fill('[name=pin]','2468');await P.fill('[name=parentPhone]','0507770001');await P.fill('[name=parentPin]','5151');await P.check('[name=c0]');await P.click('form.card button');await P.waitForSelector('.parent');ok('told that the parent was added',(await P.textContent('.told')).includes('נרשם'));
+await P.click('text=הוספת משפחה');await P.fill('[name=name]','תלמיד');await P.fill('[name=phone]','0523334444');await P.fill('[name=pin]','2468');await P.fill('[name=parentPhone]','0507770001');await P.fill('[name=parentPin]','5151');await P.check('[name=c0]');await P.click('form.card button');await P.waitForSelector('text=המשפחה נוספה');ok('family added',(await P.locator('.manage section').count())===2);
 // phone with earlier progress
 const K=await ctx();await K.route('**/account.js',r=>r.abort());await K.goto(S);
 await K.evaluate(()=>localStorage.setItem('board-state',JSON.stringify({topic:'איך כותבים יחס',phase:'ask',q:1,wrong:0,done:['מה זה יחס'],ink:'[]',at:Date.now()-1e6})));
@@ -36,7 +36,7 @@ ok('student cannot read report',(await get('/report',kt)).s===403);ok('no token'
 ok('student cannot add',(await post('/students',{name:'x',phone:'0529999999',pin:'1234'},kt)).s===403);
 ok('no sign-up',(await post('/setup',{code:'x',people:[]})).s===403);
 ok('second parent sees report',(await get('/report',(await post('/login',{phone:'0501113333',pin:'6543'})).b.token)).b.students.length===1);
-ok('add second child',(await post('/students',{name:'ב',phone:'0525556666',pin:'8642',courses:[],parentPhone:'0501112222'},pt)).s===200);
+ok('add second child',(await post('/students',{name:'ב',phone:'0525556666',pin:'8642',courses:[]},pt)).s===200);
 const C=await ctx();await C.goto(S);await C.evaluate(()=>localStorage.setItem('board-state',JSON.stringify({topic:'',phase:'free',at:5,done:[]})));await C.fill('[name=phone]','0525556666');await C.fill('[name=pin]','8642');await C.click('#login button');await C.waitForSelector('text=עוד לא מוכנים');await C.reload();await C.waitForSelector('text=עוד לא מוכנים');ok('child without lessons',(await C.evaluate(()=>localStorage.getItem('board-user')))===null);
 const ct=await C.evaluate(()=>JSON.parse(localStorage.getItem('board-token')));ok('lessons kept apart',(await get('/progress?course=ratio',ct)).s===403&&(await post('/progress',{course:'ratio',done:[],results:[]},ct)).s===403);
 await post('/students/remove',{id:(await get('/report',pt)).b.students.find(s=>s.name==='ב').id},pt);
@@ -52,25 +52,29 @@ ok('right pin locked too',(await post('/login',{phone:'0523334444',pin:'2468'}))
 ok('signed-in phone still works',(await get('/progress?course=ratio',kt)).s===200);
 // new pin unlocks and signs out
 // families
-const fam=async(phone,pin)=>(await post('/login',{phone,pin})).b.token,add=(name,phone,more)=>post('/students',{name,phone,pin:'1212',courses:['ratio'],...more},pt),kid=async n=>(await get('/report',pt)).b.students.find(s=>s.name===n);
-ok('new parent needs a code',(await add('ג','0528880001',{parentPhone:'0507770002'})).b.error==='parent_pin'&&!await kid('ג'));
-ok('second family',(await add('ג','0528880001',{parentPhone:'0507770002',parentPin:'6262'})).b.parentKnown===false);
-ok('sibling keeps the parent code',(await add('ד','0528880002',{parentPhone:'0507770002',parentPin:'9999'})).b.parentKnown===true&&(await post('/login',{phone:'0507770002',pin:'9999'})).s===401);
-ok('student phone is no parent',(await add('ה','0528880003',{parentPhone:'0523334444',parentPin:'1111'})).b.error==='parent_phone');
-ok('one phone for both',(await add('ה','0528880003',{parentPhone:'0528880003',parentPin:'1111'})).b.error==='same_phone');
+const fam=async(phone,pin)=>(await post('/login',{phone,pin})).b.token,kid=async n=>(await get('/report',pt)).b.students.find(s=>s.name===n);
+const child=(name,phone)=>({name,phone,pin:'1212',courses:['ratio']}),add=(name,phone,parentPhone,parentPin)=>post('/families',{...child(name,phone),parentPhone,parentPin},pt);
+ok('parent needs a code',(await add('ג','0528880001','0507770002','')).b.error==='bad_pin'&&!await kid('ג'));
+ok('second family',(await add('ג','0528880001','0507770002','6262')).s===200);
+ok('known parent is refused',(await add('ה','0528880003','0507770002','9999')).b.error==='parent_exists'&&(await add('ה','0528880003','0523334444','1111')).b.error==='parent_exists'&&!await kid('ה'));
+ok('one phone for both',(await add('ה','0528880003','0528880003','1111')).b.error==='same_phone');
+ok('second parent',(await post('/parents',{id:(await kid('ג')).id,parentPhone:'0507770003',parentPin:'7373'},pt)).s===200);
+await P.reload();await P.click('.manage>summary');const G=P.locator('.manage section').last();await G.locator('text=הוספת אח/אחות').click();await P.fill('[name=name]','ד');await P.fill('[name=phone]','0528880002');await P.fill('[name=pin]','1212');await P.check('[name=c0]');await P.click('form.card button');await P.waitForSelector('text=נוסף למשפחה');
+ok('sibling joins both parents',(await kid('ד')).parents.length===2&&(await P.locator('.manage section').count())===3);
 const f2=await fam('0507770002','6262'),r2=(await get('/report',f2)).b;
 ok('family sees only its children',r2.manager===false&&r2.students.map(s=>s.name).join()==='ג,ד'&&!('tail'in r2.students[0])&&!('parents'in r2.students[0]));
 const first=(await get('/report',pt)).b.students.find(s=>s.name==='תלמיד');
-ok('family cannot manage',(await Promise.all([post('/students',{},f2),post('/pin',{id:first.id,pin:'1111'},f2),post('/students/remove',{id:first.id},f2),post('/parents',{id:first.id,parentPhone:'0507770002'},f2),post('/parents/remove',{id:'p0',child:first.id},f2)])).every(x=>x.s===403));
+ok('family cannot manage',(await Promise.all([post('/students',{},f2),post('/families',{},f2),post('/pin',{id:first.id,pin:'1111'},f2),post('/students/remove',{id:first.id},f2),post('/parents',{id:first.id,parentPhone:'0507770002'},f2),post('/parents/remove',{id:'p0',child:first.id},f2)])).every(x=>x.s===403));
 ok('manager code cannot be reset here',(await post('/pin',{id:'p0',pin:'1111'},pt)).s===404);
 const F=await ctx();await F.goto(S+'parent.html');await F.fill('[name=phone]','0507770002');await F.fill('[name=pin]','6262');await F.click('form button');await F.waitForSelector('section');ok('family page has no tools',await F.locator('section').count()===2&&await F.locator('.manage').count()===0&&!(await F.textContent('main')).includes('תלמיד'));
-ok('second parent',(await post('/parents',{id:(await kid('ג')).id,parentPhone:'0507770003',parentPin:'7373'},pt)).s===200&&(await get('/report',await fam('0507770003','7373'))).b.students.length===1);
-await post('/students/remove',{id:(await kid('ג')).id},pt);ok('parent without a child is removed',(await post('/login',{phone:'0507770003',pin:'7373'})).s===401&&(await get('/report',f2)).b.students.length===1);
-await post('/students/remove',{id:(await kid('ד')).id},pt);ok('family signed out',(await get('/report',f2)).s===401);
-await P.reload();await P.waitForSelector('.manage>summary');await P.click('.manage>summary');await P.click('text=קוד חדש');await P.fill('.manage>div [name=pin]','1357');await P.click('.manage>div form button');await P.waitForSelector('text=הקוד הוחלף');
+ok('new parent sees all the children',(await get('/report',await fam('0507770003','7373'))).b.students.length===2);
+const [x1,x2]=(await kid('ג')).parents;ok('one parent can go, the last stays',(await post('/parents/remove',{id:x2.id},pt)).s===200&&(await post('/parents/remove',{id:x1.id},pt)).b.error==='last_parent'&&(await post('/login',{phone:'0507770003',pin:'7373'})).s===401);
+await post('/students/remove',{id:(await kid('ג')).id},pt);ok('family stays with one child',(await get('/report',f2)).b.students.length===1);
+await post('/students/remove',{id:(await kid('ד')).id},pt);ok('family goes with its last child',(await get('/report',f2)).s===401);
+await P.reload();await P.waitForSelector('.manage>summary');await P.click('.manage>summary');const mineBox=P.locator('.manage section').last();await mineBox.locator('text=קוד חדש').first().click();await P.fill('.manage section [name=pin]','1357');await P.click('.manage section form button');await P.waitForSelector('text=הקוד הוחלף');
 ok('old session ended',(await get('/progress?course=ratio',kt)).s===401);ok('new pin works',(await post('/login',{phone:'0523334444',pin:'1357'})).s===200);
 await K.reload();await K.waitForSelector('#login');ok('asked to sign in again',true);
-await P.click('.manage>div button:text-is("מחיקה")');await P.click('text=למחוק לתמיד');await P.waitForFunction(()=>!document.querySelector('section'));ok('removed',(await get('/report',pt)).b.students.length===0);
+await mineBox.locator('button:text-is("מחיקה")').first().click();await P.click('text=למחוק לתמיד');await P.waitForSelector('text=נמחק.');ok('removed',(await get('/report',pt)).b.students.length===0);
 ok('no page errors',!errs.length,errs.join());
 // site with no service configured works as before
 const N=await ctx();await N.route('**/account.js',async r=>{const x=await r.fetch();r.fulfill({response:x,body:(await x.text()).replace(/window\.API='[^']*'/,"window.API=''")})});await N.goto(S);await N.click('#go');await N.waitForTimeout(500);ok('works unconfigured',!(await N.$('#login')));
