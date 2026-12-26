@@ -117,7 +117,7 @@ const places=rs=>new Map(rs.map(r=>[r.q,r])); // the last time an exercise was s
 /* the test: the current one, a button to start it again, and the earlier ones */
 function exam(s,course,idea){
   const all=s.results.filter(r=>r.course===course.id&&r.topic===idea.t),now=s.rounds.find(r=>r.course===course.id&&r.topic===idea.t)?.n||0,box=el('div','exam'),N=idea.asks.length;
-  const of=n=>all.filter(r=>r.round===n),last=rs=>day(Math.max(...rs.map(r=>r.at))),show1=(n,title)=>{const v=testOf(idea,n);return topic(title,v.asks,v.ids,places(of(n)),true)};
+  const of=n=>all.filter(r=>r.round===n),last=rs=>day(Math.max(...rs.map(r=>r.at))),show1=(n,title)=>{const v=of(n).some(r=>r.at<idea.old.until)?{asks:idea.old.asks,ids:idea.old.asks.map((_,q)=>q)}:testOf(idea,n);return topic(title,v.asks,v.ids,places(of(n)),true)};
   box.append(show1(now,idea.t+(of(now).length?' · '+last(of(now)):'')));
   if(of(now).length)box.append(again(s,course,idea,places(of(now)).size,N));
   else if(now)box.append(el('p','','המבחן החדש מוכן. הוא ייפתח בכניסה הבאה ללוח.'));
