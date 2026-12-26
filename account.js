@@ -1,5 +1,5 @@
 /* Login and private progress. API is the address of the service in api/ (ending in /api); while it is empty the board works without login. */
-window.API='';
+window.API='https://heshbon-board.vercel.app/api';
 window.api=async(path,body,token,keepalive)=>{
   let r,d={};
   try{r=await fetch(window.API+path,{method:body?'POST':'GET',keepalive:!!keepalive,headers:{...(body&&{'Content-Type':'application/json'}),...(token&&{Authorization:'Bearer '+token})},body:body&&JSON.stringify(body)})}
