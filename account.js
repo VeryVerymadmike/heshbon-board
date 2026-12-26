@@ -1,4 +1,4 @@
-/* Login and private progress. API is the address of the service in api/; while it is empty the board works without login. */
+/* Login and private progress. API is the address of the service in api/ (ending in /api); while it is empty the board works without login. */
 window.API='';
 window.api=async(path,body,token,keepalive)=>{
   let r,d={};

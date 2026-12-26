@@ -1,4 +1,5 @@
-const{chromium,devices}=require('playwright');const A='http://localhost:8787',S='http://localhost:8080/';
+/* Needs tests/server.js on 8787, and the site on 8080 with window.API set to http://localhost:8787/api */
+const{chromium,devices}=require('playwright');const A='http://localhost:8787/api',S='http://localhost:8080/';
 let bad=0;const ok=(n,c,x='')=>{console.log(c?'ok  ':'FAIL',n,c?'':x);if(!c)bad++};
 const post=(p,b,t,h={})=>fetch(A+p,{method:'POST',headers:{...(t&&{Authorization:'Bearer '+t}),...h},body:JSON.stringify(b)}).then(async r=>({s:r.status,b:await r.json()}));
 const get=(p,t)=>fetch(A+p,{headers:{Authorization:'Bearer '+t}}).then(async r=>({s:r.status,b:await r.json()}));
@@ -33,7 +34,7 @@ ok('second device resumes',(await K2.textContent('#zone')).includes('מה זה �
 const kt=await K.evaluate(()=>JSON.parse(localStorage.getItem('board-token'))),pt=await P.evaluate(()=>localStorage.getItem('parent-token'));
 ok('student cannot read report',(await get('/report',kt)).s===403);ok('no token',(await get('/report','')).s===401);ok('parent not student',(await get('/progress?course=ratio',pt)).s===403);
 ok('student cannot add',(await post('/students',{name:'x',phone:'0529999999',pin:'1234'},kt)).s===403);
-ok('no sign-up',(await post('/setup',{phone:'0520000000',pin:'123456'})).s===404);
+ok('no sign-up',(await post('/setup',{code:'x',people:[]})).s===403);
 ok('second parent sees report',(await get('/report',(await post('/login',{phone:'0501113333',pin:'6543'})).b.token)).b.students.length===1);
 ok('add second child',(await post('/students',{name:'ב',phone:'0525556666',pin:'8642',courses:[]},pt)).s===200);
 const C=await ctx();await C.goto(S);await C.evaluate(()=>localStorage.setItem('board-state',JSON.stringify({topic:'',phase:'free',at:5,done:[]})));await C.fill('[name=phone]','0525556666');await C.fill('[name=pin]','8642');await C.click('#login button');await C.waitForSelector('text=עוד לא מוכנים');await C.reload();await C.waitForSelector('text=עוד לא מוכנים');ok('child without lessons',(await C.evaluate(()=>localStorage.getItem('board-user')))===null);
