@@ -25,9 +25,9 @@ button.quiet{background:none;color:var(--pen);border:1px solid var(--line)}butto
 .topic{padding:7px 0}.topic>summary{display:block;padding:0;color:inherit}.top2{display:flex;justify-content:space-between;gap:10px}
 details.topic .top2>:first-child::before{content:'';display:inline-block;border:5px solid transparent;border-inline-start:7px solid;margin-inline-end:4px}details.topic[open] .top2>:first-child::before{transform:rotate(-90deg)}
 .count{display:flex;flex-wrap:wrap;gap:0 16px;font-size:15px;font-weight:600}.sum{margin-top:16px}
-.exam{border-bottom:1px solid var(--line);padding:10px 0 16px}.exam>.topic:first-child .top2{font-size:20px;font-weight:600}.exam>.topic~.topic{margin-top:10px}.exam button{margin-top:6px}
+.exam{border-bottom:1px solid var(--line);padding:10px 0 16px}.exam>.topic:first-child .top2{font-size:17.5px;font-weight:600}.exam>.topic~.topic{margin-top:10px}.exam button{margin-top:6px}
 .topic ol{list-style:none;margin:8px 0 0;padding:0;color:var(--ink)}.topic li{border-top:1px solid var(--line);padding:12px 0}.topic li svg{max-width:100%;height:auto;display:block;margin:6px 0}
-.topic td{border:1px solid var(--soft);padding:2px 12px}.state{font-weight:600;margin-top:6px}.ans{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.ans p{font-weight:600}.top2>:last-child{white-space:nowrap}.ans bdi[dir=ltr]{white-space:pre-wrap}
+.topic td{border:1px solid var(--soft);padding:2px 12px}.state{font-weight:600;margin-top:6px}.ans{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.ans p{font-weight:600}.top2>:last-child{white-space:nowrap}.plus{font-size:14px;font-weight:400}.ans bdi[dir=ltr]{white-space:pre-wrap}
 .bar{display:flex;height:12px;border:1px solid currentColor;border-radius:6px;overflow:hidden;margin-top:4px}.bar i{height:100%;background:currentColor}
 .a{color:var(--ok)}.b{color:var(--mid)}.c{color:var(--bad)}
 summary{cursor:pointer;color:var(--soft);padding:10px 0}.told{font-weight:600}.told:not(:empty){margin-bottom:12px}
@@ -94,8 +94,8 @@ function line(l){
 /* an answer to read: numbers left to right; a circled line is written out */
 function reply(ask,a,right){const o=ask.q.find(l=>l.opt===a),p=el('p',right?'a':'c');if(o)words(p,o.w);else{const x=el('bdi','',a.replace(/ \| /g,' , '));if(/\d/.test(a))x.dir='ltr';p.append(x)}return p}
 const key=ask=>ask.n?ask.n.map(n=>n.toLocaleString('en')).join(' | '):ask.ok[0].replace(/\d{4,}/g,n=>(+n).toLocaleString('en'));
-function question(ask,n,r,test){
-  const box=el('li'),k=r?kind(r):-1;box.append(el('p','soft',`שאלה ${n}`),...ask.q.map(line));
+function question(ask,title,r,test){
+  const box=el('li'),k=r?kind(r):-1;box.append(el('p','soft',title),...ask.q.map(line));
   if(!r){box.append(el('p','soft','עוד לא נפתרה'));return box}
   box.append(el('p','state '+'abc'[k],test&&!k?'נכון':KEY[k]));
   const ans=(t,...x)=>{const d=el('div','ans');d.append(el('span','soft',t),...x);box.append(d)};
@@ -105,21 +105,24 @@ function question(ask,n,r,test){
   if(k&&ask.sol)ans('הדרך:',...ask.sol.split(/\s{3,}/).map(x=>words(el('p'),x)));
   return box}
 const count=(rs,test)=>{const k=[0,0,0];for(const r of rs)k[kind(r)]++;const p=el('p','count');k.forEach((n,j)=>{if(n)p.append(el('span','abc'[j],`${test&&!j&&!k[1]?'נכון':KEY[j]}: ${n}`))});return{k,p}};
-/* one lesson, or one time the test was taken: asks, ids = the questions' places in the list, by = place -> result */
+/* one lesson, or one time the test was taken: asks, ids = the questions' places in the list, by = place -> result.
+   test: the test's lesson; its bonus questions come after the first N */
 function topic(title,asks,ids,by,test){
-  const rs=ids.map(i=>by.get(i)).filter(Boolean),N=asks.length,{k,p}=count(rs,test),any=rs.length>0;
+  const N=test?test.asks.length:asks.length,got=l=>l.map(i=>by.get(i)).filter(Boolean),rs=got(ids.slice(0,N)),plus=got(ids.slice(N)).filter(r=>kind(r)===0).length,{k,p}=count(rs,test),any=rs.length>0;
+  if(plus)p.append(el('span','a',`בונוס: ${plus}`));
   const t=el(any?'details':'div','topic'+(test?'':k[2]?' c':k[1]?' b':k[0]?' a':'')),h=el(any?'summary':'div'),top=el('div','top2'),b=el('div','bar');
-  top.append(el('span','',title),el('span','',test&&rs.length===N?`ציון ${Math.round(k[0]/N*100)}`:`${rs.length} מתוך ${N}`));
+  top.append(el('span','',title),el('span','',test&&rs.length===N?`ציון ${gradeOf(test,k[0],plus)}`:`${rs.length} מתוך ${N}`));
+  if(test&&rs.length===N&&plus){const x=el('bdi','plus',`(${gradeOf(test,k[0],0)}+${plus*test.points})`);x.dir='ltr';top.lastChild.append(' ',x)} // the grade without the bonus, and the bonus
   k.forEach((x,j)=>{if(x){const i=el('i','abc'[j]);i.style.width=x/N*100+'%';b.append(i)}});h.append(top,b);if(any)h.append(p);t.append(h);
-  if(any)t.ontoggle=()=>{if(!t.open||t.lastChild!==h)return;const l=el('ol');asks.forEach((a,n)=>l.append(question(a,n+1,by.get(ids[n]),test)));t.append(l)};
+  if(any)t.ontoggle=()=>{if(!t.open||t.lastChild!==h)return;const l=el('ol');asks.forEach((a,n)=>{const r=by.get(ids[n]);if(n<N||r)l.append(question(a,n<N?`שאלה ${n+1}`:`בונוס ${n-N+1}`,r,test))});t.append(l)};
   return t}
 const places=rs=>new Map(rs.map(r=>[r.q,r])); // the last time an exercise was solved is the one that counts
 /* the test: the current one, a button to start it again, and the earlier ones */
 function exam(s,course,idea){
   const all=s.results.filter(r=>r.course===course.id&&r.topic===idea.t),now=s.rounds.find(r=>r.course===course.id&&r.topic===idea.t)?.n||0,box=el('div','exam'),N=idea.asks.length;
-  const of=n=>all.filter(r=>r.round===n),last=rs=>day(Math.max(...rs.map(r=>r.at))),show1=(n,title)=>{const v=of(n).some(r=>r.at<idea.old.until)?{asks:idea.old.asks,ids:idea.old.asks.map((_,q)=>q)}:testOf(idea,n);return topic(title,v.asks,v.ids,places(of(n)),true)};
+  const of=n=>all.filter(r=>r.round===n),last=rs=>day(Math.max(...rs.map(r=>r.at))),show1=(n,title)=>{const v=of(n).some(r=>r.at<idea.old.until)?{asks:idea.old.asks,ids:idea.old.asks.map((_,q)=>q)}:testOf(idea,n);return topic(title,v.asks,v.ids,places(of(n)),idea)};
   box.append(show1(now,idea.t+(of(now).length?' · '+last(of(now)):'')));
-  if(of(now).length)box.append(again(s,course,idea,places(of(now)).size,N));
+  if(of(now).length)box.append(again(s,course,idea,new Set(of(now).map(r=>r.q).filter(q=>q<N)).size,N));
   else if(now)box.append(el('p','','המבחן החדש מוכן. הוא ייפתח בכניסה הבאה ללוח.'));
   for(let n=now-1;n>=0;n--)if(of(n).length)box.append(show1(n,'מבחן קודם · '+last(of(n))));
   return box}

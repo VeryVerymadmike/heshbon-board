@@ -95,7 +95,9 @@ footer{flex-wrap:nowrap}
 <script src="audio/voice.js"></script>
 <script>{
 /* lessons.js holds the content: chapters > ideas > show, ex, asks */
-const CH=window.LESSONS,IDEAS=CH.flatMap(c=>c.ideas.map(i=>({...i,ch:c.t,...(i.test&&window.testOf(i,Account.test().round))})));
+const CH=window.LESSONS,IDEAS=CH.flatMap(c=>c.ideas.map(i=>({...i,ch:c.t,...(i.test&&{...window.testOf(i,Account.test().round),plain:i})})));
+// a test from before there was a bonus stays without one
+for(const i of IDEAS)if(i.test&&Account.test().since<i.old.until){i.asks.length=i.ids.length=i.main}
 
 const $=i=>document.getElementById(i),board=$('board'),zone=$('zone'),reply=$('reply'),tip=$('tip'),go=$('go'),more=$('more');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -205,7 +207,7 @@ const valid=x=>x&&typeof x==='object'&&typeof x.at==='number'&&['show','ex','ask
 function resume(){ // back to the same step, exercise and writing
   const x=S;let k=IDEAS.findIndex(i=>i.t===x.topic);if(x.phase==='free')k=IDEAS.length;if(k<0)k=0;
   let at=x.phase,n=Number(x.q)||0,fresh=false;
-  if(IDEAS[k]?.test){open(k);if(phase==='ask'&&at==='ask'&&n===q)refill(x);return save()}
+  if(IDEAS[k]?.test){open(k);if(at==='ask'&&n>=cur().main&&left()<0&&extra(n)===n){q=n;scene('ask')}if(phase==='ask'&&at==='ask'&&n===q)refill(x);return save()}
   if(k<IDEAS.length){const last=IDEAS[k].asks.length-1;if(n>last)n=last;
     if(at==='done'){fresh=true;if(n<last){at='ask';n++}else{k++;at='show'}}}
   open(k);if(k<IDEAS.length&&(at==='ex'||at==='ask')){q=n;scene(at);if(at==='ask'&&!fresh){refill(x);tries=Array.isArray(x.tries)?x.tries.map(String):[]}if(at==='ask'&&!fresh&&x.wrong>0){wrong=x.wrong;if(wrong>=2)buttons('סיימתי','הראה לי')}}
@@ -214,19 +216,24 @@ function resume(){ // back to the same step, exercise and writing
 const refill=x=>{if(Array.isArray(x.typed))boxes().forEach((b,i)=>b.value=String(x.typed[i]??''))};
 function solved(shown){Account.result(cur().t,q,wrong,shown,tries.slice(-50));phase='done';$('ans').inert=true;buttons(nextLabel());if(q+1>=cur().asks.length){done.add(cur().t);topics()}save()}
 /* ---------- the test: one answer to each question, no hints, a grade at the end ---------- */
-const marks=()=>{const m=Account.test().marks;return cur().ids.map(i=>m[i])},left=()=>marks().findIndex(m=>m==null); // the first question without an answer; -1 when there is none
+const all=()=>{const m=Account.test().marks;return cur().ids.map(i=>m[i])},marks=()=>all().slice(0,cur().main);
+const left=()=>marks().findIndex(m=>m==null); // the first question without an answer; -1 when there is none
+const extra=(from=cur().main)=>all().findIndex((m,i)=>i>=from&&m==null); // the same for the bonus, from a place on
+const bonus=(from)=>{q=extra(from);return q<0?exam():scene('ask')};
 function exam(){
   q=left();if(q>=0&&marks().some(m=>m!=null))return scene('ask');
   phase='show';typing();
   if(q>=0){q=0;buttons('מתחילים');perform([{w:cur().t,c:'tag',s:cur().t+'.'},['{13} שאלות. תשובה אחת לכל שאלה','זה מבחן. שלוש עשרה שאלות, ותשובה אחת לכל שאלה.'],['בלי רמזים. הציון בסוף','אין רמזים. הציון מופיע בסוף.']],.85)}
-  else{const n=marks().length,good=marks().filter(m=>m).length;q=n-1;buttons('לוח חופשי');perform([{w:'הציון שלך',c:'tag',s:'זה הציון שלך.'},{w:`{${Math.round(good/n*100)}}`,c:'big'},{w:`${good} נכון · ${n-good} לא נכון`}],.85)}
+  else{const n=marks().length,good=marks().filter(m=>m).length,plus=all().slice(n).filter(m=>m).length,more=extra()>=0;q=n-1;buttons(more?'שאלות בונוס':'לוח חופשי',more?'סיום':'');
+    perform([{w:'הציון שלך',c:'tag',s:'זה הציון שלך.'},{w:`{${window.gradeOf(cur().plain,good,plus)}}`,c:'big'},{w:`${good} נכון · ${n-good} לא נכון`},...(plus?[{w:`{${window.gradeOf(cur().plain,good,0)}+${plus*cur().points}} עם הבונוס`}]:[]),
+      ...(more?[['בונוס: {+4} לכל תשובה נכונה','יש שאלות בונוס, קשות יותר. כל תשובה נכונה מוסיפה ארבע נקודות.'],['טעות לא מורידה מהציון','טעות לא מורידה מהציון.']]:[])],.85)}
   save()}
 function mark(ok,b){ // only right or wrong
   Account.result(cur().t,cur().ids[q],ok?0:1,!ok,tries);phase='done';$('ans').inert=true;
-  if(left()<0){done.add(cur().t);topics();buttons('לציון')}else buttons('השאלה הבאה');save();
+  if(q>=cur().main)buttons(extra(q)<0?'לציון':'הבונוס הבא');else if(left()<0){done.add(cur().t);topics();buttons('לציון')}else buttons('השאלה הבאה');save();
   if(ok)tick(b);return answer(ok?'נכון':'לא נכון',ok?'נכון.':'לא נכון.',ok)}
 const EX='דוגמה';
-function askLines(){if(cur().test)return[[`שאלה ${q+1} מתוך ${cur().asks.length}`,'','tag'],...Q().q];const n=cur().asks.length,[p,e]=(Q().p||'').split('/');
+function askLines(){if(cur().test){const m=cur().main;return[[q<m?`שאלה ${q+1} מתוך ${m}`:`בונוס ${q-m+1} מתוך ${cur().asks.length-m}`,'','tag'],...Q().q]}const n=cur().asks.length,[p,e]=(Q().p||'').split('/');
   return[[[n>1?`תרגיל ${q+1} מתוך ${n}`:'תרגיל',p&&`עמוד ${p}`+(e?`, שאלה ${e}`:'')].filter(Boolean).join(' · '),'','tag'],...Q().q]}
 const nextLabel=()=>q+1<cur().asks.length?'תרגיל הבא':idea+1<IDEAS.length?'לנושא הבא':'לוח חופשי';
 function open(i){
@@ -236,16 +243,16 @@ function open(i){
   phase='show';buttons('המשך');perform([{w:cur().t,c:'tag',s:cur().t+'.'},...cur().show],.85);save()}
 function scene(p){strokes=[];paint();phase=p;typing();
   if(p==='ex'){buttons('המשך');perform([[EX,'בוא נראה דוגמה.','tag'],...cur().ex],.85)}
-  else{wrong=0;tries=[];buttons('סיימתי',cur().test?'':'רמז');perform(askLines(),.8)}save()}
+  else{wrong=0;tries=[];buttons('סיימתי',!cur().test?'רמז':q>=cur().main?'דילוג':'');perform(askLines(),.8)}save()}
 function forward(){
   if(phase==='start')return S?resume():open(0);
-  if(phase==='show')return!cur().test?scene('ex'):left()<0?open(idea+1):scene('ask');
+  if(phase==='show')return!cur().test?scene('ex'):left()>=0?scene('ask'):extra()<0?open(idea+1):bonus();
   if(phase==='ex')return scene('ask');
-  if(phase==='done'){if(Account.turn())return;if(cur().test)return exam();if(q+1<cur().asks.length){q++;return scene('ask')}return open(idea+1)}
+  if(phase==='done'){if(Account.turn())return;if(cur().test)return q>=cur().main?bonus(q):exam();if(q+1<cur().asks.length){q++;return scene('ask')}return open(idea+1)}
   if(phase==='free'){if(Account.turn())return;const k=IDEAS.findIndex(i=>!done.has(i.t));return open(k<0?0:k)}
   check()}
 go.onclick=forward;
-more.onclick=()=>{if(wrong>=2){solved(true);answer(Q().sol,Q().yes.replace(/^נכון\. /,'הנה הפתרון. '))}else answer('',Q().hint)};
+more.onclick=()=>{if(cur().test)return phase==='ask'?bonus(q+1):open(idea+1);if(wrong>=2){solved(true);answer(Q().sol,Q().yes.replace(/^נכון\. /,'הנה הפתרון. '))}else answer('',Q().hint)};
 $('again').onclick=()=>{if(last)perform(...last)};
 function topics(){const sel=$('topic');sel.textContent='';let k=0;
   CH.forEach((c,n)=>{const g=document.createElement('optgroup');g.label=`${n+1}. ${c.t}`;for(const x of c.ideas)g.append(new Option((done.has(x.t)?'✓ ':'')+x.t,k++));sel.append(g)});
@@ -357,7 +364,7 @@ const sizer=new ResizeObserver(()=>{dpr=Math.min(2,devicePixelRatio||1);cv.width
 function welcome(){
   const t=S?S.topic||'לוח חופשי':'';if(S){const k=IDEAS.findIndex(i=>i.t===S.topic);idea=k<0?IDEAS.length:k;$('topic').value=idea}
   const fresh=S&&IDEAS[idea]?.test&&!marks().some(m=>m!=null); // a test not begun yet
-  const n=S&&S.phase==='ask'&&!fresh?`, תרגיל ${(Number(S.q)||0)+1}`:'';
+  const n=S&&S.phase==='ask'&&!fresh?IDEAS[idea]?.test&&S.q>=cur().main?', בונוס':`, תרגיל ${(Number(S.q)||0)+1}`:'';
   lay([{w:'היי!'},{w:'{3:2}',c:'big'},{pic:[3,2]},{w:fresh?'מבחן: '+t:S?'ממשיכים: '+t+n:'היום: מה זה יחס?'}],.85);finish();buttons(S&&!fresh?'ממשיכים':'בוא נתחיל')}
 {let x=null;try{x=JSON.parse(store.get('board-state'))}catch{}
   if(valid(x)){S=x;for(const t of Array.isArray(x.done)?x.done:[])done.add(String(t));topics()}
