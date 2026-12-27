@@ -1,6 +1,6 @@
-# Heshbon Board · לוח היחסים
+# Lessons from book to speech · לוח היחסים
 
-A math practice board in Hebrew that teaches ratio, proportion and scale, with recorded voice, a graded test and a page where parents follow progress.
+Hebrew math lessons made from a schoolbook and read aloud on a board. They teach ratio, proportion and scale, with a graded test and a page where parents follow progress.
 
 - **For children:** short lessons on a board, read aloud, then a test.
 - **For parents:** each family sees only its own children, with every answer and score.
