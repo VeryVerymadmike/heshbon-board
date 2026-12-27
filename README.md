@@ -1,6 +1,15 @@
-# לוח היחסים
+# Heshbon Board · לוח היחסים
 
-Hebrew practice board for ratio, proportion and scale. Static site, no build step.
+A math practice board in Hebrew that teaches ratio, proportion and scale, with recorded voice, a graded test and a page where parents follow progress.
+
+- **For children:** short lessons on a board, read aloud, then a test.
+- **For parents:** each family sees only its own children, with every answer and score.
+- **Private by design:** phone numbers and PINs are kept only as keyed hashes.
+- **Made with:** plain JavaScript, no build step, and Postgres (Neon) on Vercel.
+
+Designed by [Michael Livshiz](https://www.michael-livshiz.com/), built with Claude Code.
+
+## Code
 
 - `account.js`: login and progress on the board. `parent.html`: progress view for parents.
 - `api/`, `lib/`: the service behind them, on Vercel with a Neon database (`DATABASE_URL`). `tests/` runs it locally. Never commit phone numbers, PINs or names.
