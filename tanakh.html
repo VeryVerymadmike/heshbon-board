@@ -587,23 +587,24 @@ const au=new Audio();let quit=()=>{};
 const hush=()=>{quit();au.pause()};
 const READ=()=>innerHeight*.3; // where the line being read sits on the screen
 function goTo(el,y=70){scrollTo({top:scrollY+el.getBoundingClientRect().top-y,behavior:calm.matches?'auto':'smooth'})}
-const clip=(text)=>new Promise(res=>{let t=setTimeout(()=>end(),45000);const end=()=>{clearTimeout(t);quit=()=>{};res()};
+const clip=(text,part=0)=>new Promise(res=>{let t=setTimeout(()=>end(),45000);const end=()=>{clearTimeout(t);quit=()=>{};res()};
   const silent=()=>{clearTimeout(t);t=setTimeout(end,600+text.length*70)}; // no recording: leave time to read
-  quit=end;au.onended=end;au.onerror=silent;au.src=window.CLIPS?.[clipId(text)]||'audio/'+clipId(text)+'.mp3';au.play().catch(e=>{if(e.name==='NotAllowedError'){stop()}else if(e.name!=='AbortError')silent()})});
+  quit=end;au.onended=end;au.onerror=silent;au.onloadedmetadata=()=>{if(part)au.currentTime=part*au.duration};au.src=window.CLIPS?.[clipId(text)]||'audio/'+clipId(text)+'.mp3';au.play().catch(e=>{if(e.name==='NotAllowedError'){stop()}else if(e.name!=='AbortError')silent()})});
 const light=el=>{lit?.classList.remove('now');lit=el;el?.classList.add('now')};
 const follow=(el,force)=>{const r=el.getBoundingClientRect();if(force||r.top<70||r.bottom>innerHeight-20||Math.abs(r.top-READ())>innerHeight*.25)goTo(el,Math.min(READ(),Math.max(70,innerHeight-r.height-24)))};
 function buttons(){document.body.classList.toggle('playing',playing);const p=playing&&LINES[now]?.part;document.querySelectorAll('.play').forEach(b=>b.classList.toggle('on',b.id==='bar-play'?playing:b.dataset.part===p));$('bar-play').setAttribute('aria-label',playing?'עצירה':'השמעה')}
 function stop(){run++;playing=false;ev=skip=null;hush();light(null);buttons()}
-async function play(i){
+/* part: how far into the line to begin, after a scroll by hand */
+async function play(i,part){
   if(i<0)return;const first=!heard;stop();const me=run;playing=heard=true;
   if(first){$('tip').hidden=false;setTimeout(()=>$('tip').hidden=true,6000)}
   for(;i<LINES.length;i++){
     const l=LINES[now=i];buttons();
     if(l.box){await question(l,me);if(me===run)stop();return} // the end of a station is a stop
     if(l.card)openCard(l.card);if(l.plan)pick(l.el,l.plan);
-    light(l.el);if(!(l.plan&&LINES[i-1]?.el===l.el))follow(l.el,true);
-    await clip(l.text);if(me!==run)return;
-    await new Promise(r=>setTimeout(r,250));if(me!==run)return}
+    light(l.el);if(part===undefined&&!(l.plan&&LINES[i-1]?.el===l.el))follow(l.el,true);
+    await clip(l.text,part);part=undefined;if(me!==run)return;
+    do await new Promise(r=>setTimeout(r,250));while(hand&&me===run);if(me!==run)return}
   stop()}
 /* reads the question and its options, waits for the student, reads the explanation, goes on to the next */
 async function question(l,me){
@@ -624,14 +625,22 @@ async function question(l,me){
   if(box.querySelector('.win')){light(null);follow(box,true);await clip(l.k==='exam'?'סיימתם את המבחן.':'התחנה מוארת!')}}
 /* a scroll by hand moves the reading place: the voice goes on from the line that is now there */
 const rectOf=l=>(l.card&&l.card.getAttribute('aria-expanded')!=='true'?l.card:l.el).getBoundingClientRect();
-function atEye(){const y=READ()+28;let b=0;LINES.forEach((l,i)=>{if(l.plan&&LINES[i-1]?.el===l.el&&i!==now)return;if(l.card&&l.card.getAttribute('aria-expanded')!=='true'&&LINES[i-1]?.card===l.card)return;if(rectOf(l).top<=y)b=i});return b}
-let hand=false,finger=false,rest=0;
-const settle=()=>{clearTimeout(rest);rest=setTimeout(()=>{if(!hand||finger)return;hand=false;if(!playing)return;
-  const i=atEye(),same=i===now||LINES[i].plan&&LINES[i].el===LINES[now].el;if(same)held&&au.play().catch(()=>{});else play(i);held=false},260)};
-let held=false;const byHand=()=>{if(!playing)return;if(!hand){hand=true;if(!au.paused&&!au.ended){held=true;au.pause()}}settle()};
+/* the line at a height on the screen, and how far into it that is, 0 to 1. Between two lines: the next one, or on the way back the one before */
+function lineAt(y){let i=0;LINES.forEach((l,n)=>{if(l.plan&&LINES[n-1]?.el===l.el&&n!==now)return;if(l.card&&l.card.getAttribute('aria-expanded')!=='true'&&LINES[n-1]?.card===l.card)return;if(rectOf(l).top<=y)i=n});
+  const l=LINES[i],r=rectOf(l),f=l.text&&!l.plan&&rectOf(l).height===l.el.offsetHeight?(y-r.top)/r.height:0;
+  return f>1?[i<now?i:Math.min(i+1,LINES.length-1),0]:[i,Math.max(0,Math.min(.95,f))]}
+const atEye=()=>lineAt(READ()+28)[0];
+let hand=false,finger=false,bar=false,rest=0,held=false,was=0,y0=0,eye=0; // was: the scroll before this one, since a passive event can come after the page has moved
+// eye: how high on the screen the voice was when the scroll began; it goes on from what is there now
+const target=()=>lineAt(Math.max(75,Math.min(innerHeight*.8,eye)));
+const settle=wait=>{clearTimeout(rest);rest=setTimeout(()=>{if(!hand)return;if(finger&&!wait)return settle(1200);hand=finger=false;was=scrollY;if(!playing)return; // a lost touchend must not leave it silent
+  const[i,f]=target();if(LINES[i].box&&i===now||Math.abs(scrollY-y0)<12){light(LINES[now].box?null:LINES[now].el);if(held)au.play().catch(()=>{})}else play(i,f)},wait||260)};
+const byHand=()=>{if(!playing)return;if(!hand){hand=true;y0=was;held=!au.paused&&!au.ended;const l=LINES[now],r=rectOf(l),top=r.top+scrollY-y0,done=l.box?0:au.ended?1:au.currentTime/au.duration||0;
+  eye=l.box?Math.max(top+1,Math.min(top+r.height-1,READ())):top+r.height*done;if(held)au.pause()}settle()};
 addEventListener('touchstart',()=>finger=true,{passive:true});addEventListener('touchmove',byHand,{passive:true});
-for(const t of['touchend','touchcancel'])addEventListener(t,()=>{finger=false;if(hand)settle()},{passive:true});
+for(const t of['touchend','touchcancel'])addEventListener(t,e=>{finger=e.touches.length>0;if(hand)settle()},{passive:true});
 addEventListener('wheel',byHand,{passive:true});addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.key)&&e.target.tagName!=='TEXTAREA')byHand()});
+addEventListener('mousedown',e=>bar=e.target===document.documentElement);addEventListener('mouseup',()=>bar=false); // the scroll bar
 $('bar-play').onclick=()=>playing?stop():play(atEye());
 window.voiceLines=()=>[...new Set([...LINES.filter(l=>l.text).map(l=>l.text),GOOD,BAD,'התחנה מוארת!','סיימתם את המבחן.',...STATIONS.flatMap(s=>s.quiz.filter(q=>q.forms).flatMap(q=>q.forms.flatMap(f=>[f.q,...f.o.flat()]))),...EXAM.flatMap(e=>[e.q,...(e.o||[]),e.why])].map(plain))].map(t=>({id:clipId(t),text:t})); // for the recording tool
 
@@ -653,13 +662,14 @@ function scrolled(){
   const k=a.dataset.k,w=k==='recap'?['סיכום','כל התחנות']:k==='exam'?['מבחן מסכם',`${EXAM.length} שאלות`]:[S(k).name,`תחנה ${k} מתוך ${TOTAL}`];
   if($('where').textContent!==w[0]){$('where').textContent=w[0];$('count').textContent=w[1]}
   $('bar').style.setProperty('--p',p)}
-let tick=0;addEventListener('scroll',()=>{if(hand)settle();tick||=requestAnimationFrame(()=>{tick=0;scrolled()})},{passive:true});
+let tick=0;addEventListener('scroll',()=>{if(bar)byHand();if(hand)settle();else was=scrollY;tick||=requestAnimationFrame(()=>{tick=0;scrolled();if(hand&&playing){const l=LINES[target()[0]];light(l.box?l.box.querySelector('h3'):l.el)}})},{passive:true});
 
 /* ---------- start ---------- */
 $('home').hidden=!!window.CLIPS; // not in the artifact copy. The site's old address shows this page in a frame
 if(PARENT){$('home').href='parent.html';$('home').setAttribute('aria-label','חזרה לדף ההורה')}
 {const x=data.exam;if(x&&!x.round){x.round=newRound();(x.ids.length===EXAM.length?x.ids.slice(0,x.i):EXAM.map(e=>e.id)).forEach(id=>record(x.round,id,!x.miss.includes(id),[]));save()}} // an exam from before answers were sent
 send();addEventListener('online',send);addEventListener('visibilitychange',send);
+window.keepFresh?.(()=>!playing&&(!PARENT||scrollY<100)); // a new version loads on opening or on coming back; a sample would lose its place
 STATIONS.forEach(s=>ask(s.id));exam();buttons();
 const sizer=new ResizeObserver(draw);tracks.forEach(r=>sizer.observe(r.t));addEventListener('resize',scrolled);draw();
 }</script></body></html>
