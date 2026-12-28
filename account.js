@@ -1,5 +1,8 @@
 /* Login and private progress. API is the address of the service in api/ (ending in /api); while it is empty the board works without login. */
 window.API='https://heshbon-board.vercel.app/api';
+/* ?parent: a sample of the lessons for parents. It starts clean each time, and nothing is kept or sent */
+window.SAMPLE=location.search==='?parent';
+window.disk=(m=>window.SAMPLE?{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}:{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)})(new Map());
 window.api=async(path,body,token,keepalive)=>{
   let r,d={};
   try{r=await fetch(window.API+path,{method:body?'POST':'GET',keepalive:!!keepalive,headers:{...(body&&{'Content-Type':'application/json'}),...(token&&{Authorization:'Bearer '+token})},body:body&&JSON.stringify(body)})}
@@ -11,9 +14,9 @@ window.apiText=e=>({offline:'אין חיבור לאינטרנט. נסה שוב.'
 
 window.Account=(()=>{
   const COURSE='ratio',TEST='תרגול מסכם'; // TEST: the lesson that is a test
-  const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
-  const on=()=>!!window.API,token=()=>get('board-token'),queue=()=>get('board-queue')||[];
-  const doneList=()=>{try{return(localStorage.getItem('board-done')||'').split('|').filter(Boolean)}catch{return[]}};
+  const get=k=>{try{return JSON.parse(disk.getItem(k))}catch{return null}},set=(k,v)=>{try{v==null?disk.removeItem(k):disk.setItem(k,JSON.stringify(v))}catch{}};
+  const on=()=>!!window.API&&!window.SAMPLE,token=()=>get('board-token'),queue=()=>get('board-queue')||[];
+  const doneList=()=>{try{return(disk.getItem('board-done')||'').split('|').filter(Boolean)}catch{return[]}};
   /* the test on this phone: which time it is, and the questions answered: place in the list -> 1 right, 0 wrong; since: when the first was answered, as the server knows it */
   const test=()=>get('board-test')||{round:0,marks:{}},ask=token=>window.api(`/progress?course=${COURSE}&test=${encodeURIComponent(TEST)}`,null,token);
   let timer=0,busy=false,again=false,late=null;
@@ -31,13 +34,13 @@ window.Account=(()=>{
   function merge(r){
     let changed=false;const old=test(),now=r.test||old;
     if(now.round>old.round){ // a parent restarted the test: it opens next, unless another phone has begun it
-      try{localStorage.setItem('board-done',doneList().filter(t=>t!==TEST).join('|'))}catch{}
+      try{disk.setItem('board-done',doneList().filter(t=>t!==TEST).join('|'))}catch{}
       const s=get('board-state');if(s)set('board-state',{...s,done:(Array.isArray(s.done)?s.done:[]).filter(t=>t!==TEST)});
       set('board-test',{round:now.round,since:now.since,marks:Object.fromEntries(now.marks)});changed=true;
       if(!now.marks.length){set('board-state',{topic:TEST,phase:'show',q:0,wrong:0,at:Date.now(),done:[...new Set([...doneList(),...r.done])],ink:'[]'});return true}}
     else if(now.round===old.round){const m={...Object.fromEntries(now.marks||[]),...old.marks};if(r.test&&(Object.keys(m).length>Object.keys(old.marks).length||(now.since&&!old.since))){set('board-test',{round:old.round,since:now.since,marks:m});changed=true}}
     const s=get('board-state'),here=[...new Set([...doneList(),...(Array.isArray(s?.done)?s.done.map(String):[])])],all=[...new Set([...here,...r.done])];
-    if(all.length>here.length){try{localStorage.setItem('board-done',all.join('|'))}catch{}changed=true}
+    if(all.length>here.length){try{disk.setItem('board-done',all.join('|'))}catch{}changed=true}
     if(r.state&&!(s&&s.at>=r.state.at)){set('board-state',{...r.state,done:all,ink:'[]'});changed=true}
     return changed}
   /* signed in, but these lessons are not this student's */
@@ -60,7 +63,7 @@ window.Account=(()=>{
         if(r.role==='parent'){location.href='parent.html';return}
         if(!r.courses.includes(COURSE)){set('board-token',r.token);return empty()}
         const before=get('board-user'); // progress already on this phone goes to the first student who signs in here
-        if(before&&before!==r.id){set('board-state',null);set('board-queue',null);set('board-test',null);try{localStorage.removeItem('board-done')}catch{}}
+        if(before&&before!==r.id){set('board-state',null);set('board-queue',null);set('board-test',null);try{disk.removeItem('board-done')}catch{}}
         set('board-user',r.id);set('board-token',r.token);
         merge(await ask(r.token));await push();location.reload()}
       catch(x){m.textContent=window.apiText(x);b.disabled=false}}}

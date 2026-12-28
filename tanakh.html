@@ -149,6 +149,7 @@ textarea{display:block;width:100%;font:inherit;font-size:17px;color:inherit;back
 <circle id="glow" cx="30" cy="282" r="62" fill="url(#gl)"/>
 <path d="M8 296C8 289 18 288 30 291L48 286C52 288 50 293 46 296C44 308 14 310 8 296Z" fill="#c97b4a"/><path d="M8 296C14 310 44 308 46 296C38 302 20 303 8 296Z" fill="#8f4d2a"/><path id="sceneflame" d="M48 286C40 277 48 272 49 262C57 272 59 279 48 286Z" fill="#ffd36b"/>
 </template>
+<script src="account.js"></script><script src="tanakh-exam.js"></script>
 <script>{
 const $=i=>document.getElementById(i);
 /* ---------- small pictures ---------- */
@@ -457,34 +458,26 @@ const PLAN={
  sea:['הים','בריכת נחושת עגולה וענקית, על גבי 12 שוורים.'],
  lavers:['כיורים','עשרה כיורי נחושת על עגלות: חמישה בכל צד של הבית.']};
 
-/* ---------- final exam. s: station, t: choice / order / open. First option is right; order is given in the right order ---------- */
-const WHO=(a,...b)=>[a,...b];
-const EXAM=[
- {id:'a1',s:1,k:'מי אמר למי?',q:'<q>שְׁאַל מָה אֶתֶּן־לָךְ</q>',o:WHO('ה׳ לשלמה','שלמה לחירם','דוד לשלמה'),why:'ה׳ אומר את זה לשלמה בחלום בגבעון.'},
- {id:'a2',s:1,k:'השלימו את הציטוט',q:'<q>לֵב … לִשְׁפֹּט אֶת־עַמְּךָ</q>',o:['<q>שֹׁמֵעַ</q>','<q>חָכָם</q>','<q>טוֹב</q>'],why:'שלמה ביקש לב שומע. לב חכם ונבון הוא מה שה׳ אומר שנתן לו.'},
- {id:'a3',s:2,k:'מי אמר למי?',q:'<q>תְּנוּ־לָהּ אֶת־הַיָּלוּד הַחַי וְהָמֵת אַל־תְּמִיתֻהוּ</q>',o:WHO('האם האמיתית לשלמה','האישה השנייה לשלמה','שלמה לעבדיו'),why:'האם האמיתית ביקשה מהמלך לוותר על הילד, כדי שיחיה.'},
- {id:'a4',s:2,k:'השלימו את הציטוט',q:'<q>כִּי־… בְּקִרְבּוֹ לַעֲשׂוֹת מִשְׁפָּט</q>',o:['<q>חָכְמַת אֱלֹהִים</q>','<q>לֵב שֹׁמֵעַ</q>','<q>כָּבוֹד</q>'],why:'אחרי המשפט העם ראה שחכמת אלוהים בקרבו של שלמה.'},
- {id:'a5',s:3,k:'בחרו תשובה',q:'מה מתאר הביטוי <q>אִישׁ תַּחַת גַּפְנוֹ וְתַחַת תְּאֵנָתוֹ</q>?',o:['שלום, ביטחון ורווחה','עבודה קשה בשדה','מחסור באוכל'],why:'הביטוי מתאר חיים שקטים ובטוחים, שבהם לכל אחד יש מה שהוא צריך.'},
- {id:'a6',s:3,k:'בחרו תשובה',q:'מה תפקיד 12 הניצבים?',o:['לכלכל את בית המלך, כל אחד חודש','להילחם בצבא של שלמה','לחצוב אבנים בהר'],why:'כל ניצב דאג לאוכל של בית המלך חודש אחד בשנה.'},
- {id:'a7',s:3,k:'שאלה פתוחה',t:'open',q:'מה ההבדל בין הפשט למדרש, בעניין שלמה ובעלי החיים?',why:'לפי הפשט, שלמה דיבר על בעלי החיים: הוא חקר את הטבע ולימד עליו. לפי המדרש, הוא הבין את שפתם ודיבר איתם ממש.'},
- {id:'a8',s:4,k:'מי אמר למי?',q:'<q>אֲנִי אֶעֱשֶׂה אֶת־כָּל־חֶפְצְךָ בַּעֲצֵי אֲרָזִים וּבַעֲצֵי בְרוֹשִׁים</q>',o:WHO('חירם מלך צור לשלמה','שלמה לחירם מלך צור','חירם האומן לשלמה'),why:'חירם המלך מבטיח לשלוח לשלמה את העצים.'},
- {id:'a9',s:4,k:'בחרו תשובה',q:'מה הייתה העסקה בין שלמה לחירם?',o:['עצים תמורת חיטים ושמן','סוסים תמורת זהב','נחושת תמורת אבנים'],why:'חירם נתן עצי ארז וברוש. שלמה נתן חיטים ושמן.'},
- {id:'a10',s:5,k:'בחרו תשובה',q:'מי הם הגבלים?',o:['אומנים מהעיר הפיניקית גבל','מפקחים על העובדים','שומרי הגבול'],why:'הגבלים היו מומחים בסיתות אבנים ובעיבוד עצים. המפקחים נקראים הרודים בעם.'},
- {id:'a11',s:5,k:'בחרו תשובה',q:'כמה סבלים וכמה חוצבים היו?',o:['70,000 סבלים ו־80,000 חוצבים','30,000 סבלים ו־3,300 חוצבים','40,000 סבלים ו־12,000 חוצבים'],why:'30,000 הם אנשי המס, 3,300 הם המפקחים, ו־40,000 הוא מספר אורוות הסוסים.'},
- {id:'a12',s:6,k:'סדרו לפי הסדר',t:'order',q:'מהכניסה למקדש ופנימה',o:['אולם','היכל','דביר'],why:'נכנסים לאולם, עוברים בהיכל, ומגיעים לדביר, קודש הקודשים.'},
- {id:'a13',s:6,k:'שאלה פתוחה',t:'open',q:'למה בנו את המקדש בלי להשמיע כלי ברזל?',why:'האבנים סותתו מראש במחצבה, ולכן באתר היה שקט. לפי הפירוש, הברזל מסמל חרב ומלחמה, והמקדש מסמל שלום וחיים. לכן הרחיקו אותו מהמקום הקדוש.'},
- {id:'a14',s:7,k:'בחרו תשובה',q:'כמה זמן נבנה המקדש, וכמה זמן נבנה הארמון?',o:['המקדש 7 שנים, הארמון 13 שנה','המקדש 13 שנה, הארמון 7 שנים','המקדש 4 שנים, הארמון 7 שנים'],why:'הארמון נבנה כמעט פי שניים זמן. זאת הנורה האדומה השלישית.'},
- {id:'a15',s:8,k:'בחרו תשובה',q:'מה נכון על חירם האומן?',o:['אימו ממטה נפתלי ואביו מצור','הוא מלך צור','הוא שלח לשלמה עצי ארז'],why:'חירם האומן עשה את כלי הנחושת. חירם המלך שלח את העצים.'},
- {id:'a16',s:8,k:'בחרו תשובה',q:'מה הוא הים במקדש?',o:['בריכת נחושת על 12 שוורים','אגם ליד ירושלים','הדרך שבה הגיעו העצים'],why:'הים היה בריכת נחושת עגולה וענקית. הכוהנים נטהרו בה.'},
- {id:'a17',s:4,k:'סדרו לפי הסדר',t:'order',q:'מה קרה קודם, לפי סדר הסיפור?',o:['החלום בגבעון','משפט שלמה','הברית עם חירם','בניית המקדש','בניית הארמון'],why:'קודם החלום, אחריו המשפט שמוכיח את החכמה, אחר כך הברית וההכנות, ואז הבנייה.'},
- {id:'a18',s:5,k:'שאלה פתוחה',t:'open',q:'מה הן שלוש הנורות האדומות במלכות שלמה?',why:'ריבוי סוסים, בניגוד לחוק המלך בספר דברים. עבודת כפייה, עם מס ומפקחים. וארמון שנבנה 13 שנה, כמעט פי שניים מהמקדש.'}];
+const EXAM=TANAKH_EXAM; // in tanakh-exam.js
 const S=k=>STATIONS[k-1],TOTAL=STATIONS.length,calm=matchMedia('(prefers-reduced-motion:reduce)');
 /* ---------- saved progress; without storage it lasts until the page is closed ---------- */
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
-const KEY='tanakh:'+(get('board-user')||'');
-let data=get(KEY);if(!data||typeof data!=='object'||!data.st)data={st:{}};
+const PARENT=location.search==='?parent',USER=get('board-user'); // a sample for parents: starts clean each time, nothing is kept or sent
+const KEY='tanakh:'+(USER||'');
+let data=PARENT?null:get(KEY);if(!data||typeof data!=='object'||!data.st)data={st:{}};
 const mine=k=>data.st[k]||={i:0,form:0,lit:false};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}};
+const save=()=>{if(!PARENT)try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}};
+/* exam answers go to the student's account, for the parent page; those not sent yet wait on this phone */
+const WAIT='tanakh-queue:'+USER,waiting=()=>get(WAIT)||[],keep=l=>{try{l.length?localStorage.setItem(WAIT,JSON.stringify(l)):localStorage.removeItem(WAIT)}catch{}};
+let sending=false;
+async function send(){
+  const token=get('board-token');if(PARENT||!USER||!token||!window.API||sending)return;sending=true;
+  try{for(let l;(l=waiting().slice(0,20)).length;){await api('/progress',{course:'tanakh',done:[],results:l},token,true);const ids=new Set(l.map(r=>r.id));keep(waiting().filter(r=>!ids.has(r.id)))}}catch{} // tried again later
+  sending=false}
+/* round: one taking of the exam, together with going over its mistakes */
+const newRound=()=>1+Math.floor(Math.random()*9999);
+function record(round,id,good,tries){if(PARENT||!USER)return;
+  keep([...waiting(),{id:crypto.randomUUID(),topic:'מבחן מסכם',q:EXAM.findIndex(e=>e.id===id),wrong:good?0:1,shown:false,round,tries:tries.map(t=>t.slice(0,500)),at:Date.now()}])}
 const mix=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---------- the page ---------- */
@@ -562,7 +555,7 @@ function ask(k,moved){
 const X=()=>data.exam,byId=id=>EXAM.find(e=>e.id===id);
 function exam(moved){
   const x=X(),box=$('qexam');delete box.dataset.done;
-  const begin=ids=>{data.exam={ids,i:0,miss:X()?.miss&&ids.length<EXAM.length?X().miss:[]};save();exam(true);if(heard&&!playing)play(LINES.length-1)};
+  const begin=ids=>{data.exam={ids,round:X()&&ids.length<EXAM.length?X().round:newRound(),i:0,miss:X()?.miss&&ids.length<EXAM.length?X().miss:[]};save();exam(true);if(heard&&!playing)play(LINES.length-1)};
   if(!x){box.innerHTML=`<h3 tabindex="-1">${EXAM.length} שאלות</h3><p>אחרי כל תשובה יש הסבר. בסוף רואים על מה כדאי לחזור.</p><button class="go">להתחיל</button>`;box.querySelector('.go').onclick=()=>begin(EXAM.map(e=>e.id))}
   else if(x.i>=x.ids.length){
     const good=EXAM.length-x.miss.length,back=[...new Set(x.miss.map(id=>byId(id).s))].sort();
@@ -570,15 +563,15 @@ function exam(moved){
     const g=box.querySelector('.go:not(.quiet)');if(g)g.onclick=()=>begin([...x.miss]);box.querySelector('.quiet').onclick=()=>begin(EXAM.map(e=>e.id))}
   else{
     const e=byId(x.ids[x.i]);let picked=[];
-    const end=(good,lines)=>{x.miss=x.miss.filter(i=>i!==e.id);if(!good)x.miss.push(e.id);x.i++;save();box.dataset.done=1;const f=()=>exam(true);if(e.t==='open'){tell()||f()}else{more(box,x.i<x.ids.length?'לשאלה הבאה':'לתוצאה',f);tell(...lines)}};
+    const end=(good,lines,...tries)=>{record(x.round,e.id,good,tries);send();x.miss=x.miss.filter(i=>i!==e.id);if(!good)x.miss.push(e.id);x.i++;save();box.dataset.done=1;const f=()=>exam(true);if(e.t==='open'){tell()||f()}else{more(box,x.i<x.ids.length?'לשאלה הבאה':'לתוצאה',f);tell(...lines)}};
     box.innerHTML=`<p class="step">שאלה ${x.i+1} מתוך ${x.ids.length}. ${e.k}</p><h3 tabindex="-1">${e.q}</h3>`+(e.t==='open'?`<textarea id="open-${e.id}" rows="4" aria-label="התשובה שלכם" placeholder="אפשר לכתוב כאן, או לענות בקול"></textarea><button class="go">להראות תשובה לדוגמה</button>`:opts(e.o))+(e.t==='order'?'<p class="note">לחצו על הראשון, ואז על הבא אחריו.</p><button class="go quiet undo" hidden>להתחיל את הסדר מחדש</button>':'')+'<div class="say" role="status"></div>';
     const say=box.querySelector('.say');
-    if(e.t==='open'){const a=box.querySelector('textarea');a.value=x.txt?.[e.id]||'';a.oninput=()=>{(x.txt||={})[e.id]=a.value;save()};
-      const b=box.querySelector('.go');b.onclick=()=>{b.remove();say.innerHTML=`<b>תשובה לדוגמה</b>${e.why}`;const d=document.createElement('div');d.className='pair';d.innerHTML='<button class="go quiet" data-g="1">ידעתי</button><button class="go quiet" data-g="">צריך לחזור על זה</button>';box.append(d);d.onclick=c=>{const t=c.target.closest('button');if(t)end(!!t.dataset.g,[])};tell(e.why)}}
+    if(e.t==='open'){const a=box.querySelector('textarea');let wrote='';a.value=x.txt?.[e.id]||'';a.oninput=()=>{(x.txt||={})[e.id]=a.value;save()};
+      const b=box.querySelector('.go');b.onclick=()=>{wrote=a.value.trim();b.remove();say.innerHTML=`<b>תשובה לדוגמה</b>${e.why}`;const d=document.createElement('div');d.className='pair';d.innerHTML='<button class="go quiet" data-g="1">ידעתי</button><button class="go quiet" data-g="">צריך לחזור על זה</button>';box.append(d);d.onclick=c=>{const t=c.target.closest('button');if(t)end(!!t.dataset.g,[],...(wrote?[wrote]:[]))};tell(e.why)}}
     else if(e.t==='order'){const undo=box.querySelector('.undo');undo.onclick=()=>{picked=[];undo.hidden=true;box.querySelectorAll('.opt').forEach(b=>{b.disabled=false;b.classList.remove('pick');b.querySelector('i')?.remove()})};
       box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{picked.push(+b.dataset.k);b.disabled=true;b.classList.add('pick');b.insertAdjacentHTML('beforeend',`<i>${picked.length}</i>`);undo.hidden=false;
-        if(picked.length===e.o.length){undo.remove();const good=picked.every((k,i)=>k===i);box.querySelectorAll('.opt').forEach(o=>{o.classList.remove('pick');o.classList.add(picked[+o.dataset.k]===+o.dataset.k?'good':'bad')});say.innerHTML=`<b>${good?GOOD:BAD}</b>${good?'':`<p>הסדר הנכון: ${e.o.join(', ')}.</p>`}${e.why}`;end(good,[good?GOOD:BAD,e.why])}})}
-    else box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const good=b.dataset.k==='0';mark(box,b,good);if(!good)box.querySelector('.opt[data-k="0"]').classList.add('good');say.innerHTML=`<b>${good?GOOD:BAD}</b>${e.why}`;end(good,[good?GOOD:BAD,e.why])})}
+        if(picked.length===e.o.length){undo.remove();const good=picked.every((k,i)=>k===i);box.querySelectorAll('.opt').forEach(o=>{o.classList.remove('pick');o.classList.add(picked[+o.dataset.k]===+o.dataset.k?'good':'bad')});say.innerHTML=`<b>${good?GOOD:BAD}</b>${good?'':`<p>הסדר הנכון: ${e.o.join(', ')}.</p>`}${e.why}`;end(good,[good?GOOD:BAD,e.why],picked.map(k=>e.o[k]).join(', '))}})}
+    else box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const good=b.dataset.k==='0';mark(box,b,good);if(!good)box.querySelector('.opt[data-k="0"]').classList.add('good');say.innerHTML=`<b>${good?GOOD:BAD}</b>${e.why}`;end(good,[good?GOOD:BAD,e.why],b.querySelector('span').textContent)})}
   show(box,moved)}
 
 /* ---------- voice. Recorded clips: audio/{hash of the words}.mp3, the same scheme as the math board ---------- */
@@ -663,7 +656,10 @@ function scrolled(){
 let tick=0;addEventListener('scroll',()=>{if(hand)settle();tick||=requestAnimationFrame(()=>{tick=0;scrolled()})},{passive:true});
 
 /* ---------- start ---------- */
-$('home').hidden=self!==top; // only on the study site itself
+$('home').hidden=!!window.CLIPS; // not in the artifact copy. The site's old address shows this page in a frame
+if(PARENT){$('home').href='parent.html';$('home').setAttribute('aria-label','חזרה לדף ההורה')}
+{const x=data.exam;if(x&&!x.round){x.round=newRound();(x.ids.length===EXAM.length?x.ids.slice(0,x.i):EXAM.map(e=>e.id)).forEach(id=>record(x.round,id,!x.miss.includes(id),[]));save()}} // an exam from before answers were sent
+send();addEventListener('online',send);addEventListener('visibilitychange',send);
 STATIONS.forEach(s=>ask(s.id));exam();buttons();
 const sizer=new ResizeObserver(draw);tracks.forEach(r=>sizer.observe(r.t));addEventListener('resize',scrolled);draw();
 }</script></body></html>

@@ -44,9 +44,9 @@ const K2=await signIn();await K2.selectOption('#topic',TI);ok('grade on another 
 let R=(await report()).results.filter(r=>r.topic===T&&r.q<13);ok('one answer each on the server',R.length===13&&R.every(r=>r.tries.length===1&&r.round===0)&&R.filter(r=>r.shown).length===4);
 // parent page
 const P=await ctx();await P.goto(S+'parent.html');await P.fill('[name=phone]','0500000001');await P.fill('[name=pin]','5151');await P.click('form button');await P.waitForSelector('.exam');
-const X=P.locator('.exam');let t=await X.textContent();ok('parent sees grade, counts and bonus',t.includes('ציון 73')&&t.includes('(69+4)')&&t.includes('בונוס: 1')&&t.includes('נכון: 9')&&t.includes('לא נכון: 4'),t);
+const X=P.locator('.exam').first();let t=await X.textContent();ok('parent sees grade, counts and bonus',t.includes('ציון 73')&&t.includes('(69+4)')&&t.includes('בונוס: 1')&&t.includes('נכון: 9')&&t.includes('לא נכון: 4'),t);
 await shot(P,'parent');
-ok('lesson counts in words',(await P.locator('.topic').nth(1).textContent()).includes('נכון אחרי טעות: 1'));
+ok('lesson counts in words',(await P.locator('.topic').nth(2).textContent()).includes('נכון אחרי טעות: 1'));
 await X.locator('summary').first().click();await X.locator('li').first().waitFor();ok('13 questions and the 2 bonus ones answered',await X.locator('li').count()===15&&(await X.locator('li').nth(13).textContent()).includes('בונוס 2'));
 const q1=await X.locator('li').first().textContent();ok('answer and the right one',q1.includes('התשובה:1 , 1')&&q1.includes('9 , 3')&&q1.includes('הדרך:'),q1);await shot(P,'questions',{fullPage:true});
 await P.locator('details.topic:not(.exam *)').first().locator('summary').click();ok('both answers of a lesson',(await P.locator('details.topic:not(.exam *) li').first().textContent()).includes('לפי הסדר:53'));

@@ -14,6 +14,8 @@ await P.click('[data-s=math]');await P.click('#go');ok('math opens',!(await P.$(
 await P.reload();await P.waitForTimeout(500);ok('not asked again while open',!(await P.$('#subjects')));await shot(P,'math');
 await P.click('#subject');await P.waitForSelector('#subjects');await P.click('[data-s=tanakh]');await P.waitForURL('**/tanakh.html');
 await P.click('#home');await P.waitForSelector('#subjects');ok('arrow leads back to the choice',true);
+await P.route('**/old',r=>r.fulfill({contentType:'text/html',body:'<iframe src="/" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>'}));await P.goto(S+'old');const F=P.frameLocator('iframe'); // the old address, as on Home Screens
+await F.locator('[data-s=tanakh]').click();await F.locator('#home').click();await F.locator('#subjects').waitFor();ok('and inside the frame of the old address',true);
 // the stations
 const K=8,q=k=>`#q${k} `,right=(p,k)=>p.click(q(k)+'.opt[data-k="0"]'),next=(p,k)=>p.click(q(k)+'.go:last-child');
 const finish=async(p,k)=>{for(let n=0;!await p.$(q(k)+'.win')&&n<9;n++){await right(p,k);await next(p,k)}};

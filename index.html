@@ -103,7 +103,7 @@ for(const i of IDEAS)if(i.test&&Account.test().since<i.old.until){i.asks.length=
 const $=i=>document.getElementById(i),board=$('board'),zone=$('zone'),reply=$('reply'),tip=$('tip'),go=$('go'),more=$('more');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const store={get(k){try{return disk.getItem(k)}catch{return null}},set(k,v){try{disk.setItem(k,v)}catch{}}};
 let run=0,idea=0,phase='start',q=0,wrong=0,tries=[],strokes=[],S=null;
 
 /* ---------- voice ---------- */
@@ -369,7 +369,7 @@ function welcome(){
   lay([{w:'היי!'},{w:'{3:2}',c:'big'},{pic:[3,2]},{w:fresh?'מבחן: '+t:S?'ממשיכים: '+t+n:'היום: מה זה יחס?'}],.85);finish();buttons(S&&!fresh?'ממשיכים':'בוא נתחיל')}
 {let x=null;try{x=JSON.parse(store.get('board-state'))}catch{}
   if(valid(x)){S=x;for(const t of Array.isArray(x.done)?x.done:[])done.add(String(t));topics()}
-  welcome();sizer.observe(board);document.fonts?.ready.then(()=>fit());$('subject').onclick=()=>{save();Account.subjects()};Account.start(()=>phase==='start',()=>phase!=='ask');
+  welcome();sizer.observe(board);document.fonts?.ready.then(()=>fit());if(window.SAMPLE)$('subject').setAttribute('aria-label','חזרה לדף ההורה');$('subject').onclick=()=>{if(window.SAMPLE)return location.href='parent.html';save();Account.subjects()};Account.start(()=>phase==='start',()=>phase!=='ask');
   // never in the middle of an exercise or while signing in; his place is saved
   window.keepFresh?.(()=>(phase==='start'||phase==='done')&&![...document.querySelectorAll('#login input')].some(i=>i.value))}
 }</script></body></html>
