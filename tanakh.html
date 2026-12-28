@@ -596,7 +596,7 @@ const READ=()=>innerHeight*.3; // where the line being read sits on the screen
 function goTo(el,y=70){scrollTo({top:scrollY+el.getBoundingClientRect().top-y,behavior:calm.matches?'auto':'smooth'})}
 const clip=(text)=>new Promise(res=>{let t=setTimeout(()=>end(),45000);const end=()=>{clearTimeout(t);quit=()=>{};res()};
   const silent=()=>{clearTimeout(t);t=setTimeout(end,600+text.length*70)}; // no recording: leave time to read
-  quit=end;au.onended=end;au.onerror=silent;au.src='audio/'+clipId(text)+'.mp3';au.play().catch(e=>{if(e.name==='NotAllowedError'){stop()}else if(e.name!=='AbortError')silent()})});
+  quit=end;au.onended=end;au.onerror=silent;au.src=window.CLIPS?.[clipId(text)]||'audio/'+clipId(text)+'.mp3';au.play().catch(e=>{if(e.name==='NotAllowedError'){stop()}else if(e.name!=='AbortError')silent()})});
 const light=el=>{lit?.classList.remove('now');lit=el;el?.classList.add('now')};
 const follow=(el,force)=>{const r=el.getBoundingClientRect();if(force||r.top<70||r.bottom>innerHeight-20||Math.abs(r.top-READ())>innerHeight*.25)goTo(el,Math.min(READ(),Math.max(70,innerHeight-r.height-24)))};
 function buttons(){document.body.classList.toggle('playing',playing);const p=playing&&LINES[now]?.part;document.querySelectorAll('.play').forEach(b=>b.classList.toggle('on',b.id==='bar-play'?playing:b.dataset.part===p));$('bar-play').setAttribute('aria-label',playing?'עצירה':'השמעה')}
