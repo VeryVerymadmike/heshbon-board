@@ -4,7 +4,7 @@ let bad=0;const ok=(n,c,x='')=>{console.log(c?'ok  ':'FAIL',n,c?'':x);if(!c)bad+
 const post=(p,b,t,h={})=>fetch(A+p,{method:'POST',headers:{...(t&&{Authorization:'Bearer '+t}),...h},body:JSON.stringify(b)}).then(async r=>({s:r.status,b:await r.json()}));
 const get=(p,t)=>fetch(A+p,{headers:{Authorization:'Bearer '+t}}).then(async r=>({s:r.status,b:await r.json()}));
 (async()=>{
-const br=await chromium.launch(),errs=[];const ctx=async()=>{const c=await br.newContext({...devices['iPhone 13']});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));return p};
+const br=await chromium.launch(),errs=[];const ctx=async()=>{const c=await br.newContext({...devices['iPhone 13']});const p=await c.newPage();await p.addInitScript(()=>sessionStorage.setItem('subject','math'));p.on('pageerror',e=>errs.push(e.message));return p};
 const P=await ctx();
 await P.goto(S+'parent.html');
 await P.fill('[name=phone]','+972 50-1112222');await P.fill('[name=pin]','6543');await P.click('form button');await P.waitForSelector('.manage>summary');await P.click('.manage>summary');

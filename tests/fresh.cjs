@@ -12,7 +12,7 @@ http.createServer((q,r)=>{const f=path.join(ROOT,new URL(q.url,S).pathname.repla
   r.writeHead(200,H);r.end(b)}).listen(8080);
 let bad=0;const ok=(n,c)=>{console.log(c?'ok  ':'FAIL',n);if(!c)bad++};
 (async()=>{
-const br=await chromium.launch(),open=async()=>{const c=await br.newContext({...devices['iPhone 13']}),p=await c.newPage();p.loads=0;p.on('load',()=>p.loads++);
+const br=await chromium.launch(),open=async()=>{const c=await br.newContext({...devices['iPhone 13']}),p=await c.newPage();p.loads=0;p.on('load',()=>p.loads++);await p.addInitScript(()=>sessionStorage.setItem('subject','math'));
   await p.addInitScript(()=>{let v='visible';Object.defineProperty(document,'visibilityState',{get:()=>v});window.turn=x=>{v=x;document.dispatchEvent(new Event('visibilitychange',{bubbles:true}))}});return p};
 const back=async(p,ms=1500)=>{await p.evaluate(()=>{turn('hidden');turn('visible')});await p.waitForTimeout(ms)};
 const late=p=>p.evaluate(()=>sessionStorage.removeItem('fresh-at'));
