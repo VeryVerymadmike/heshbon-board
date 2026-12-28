@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <title>שלמה והמקדש</title>
-<meta name="claude:search" content="An interactive Hebrew study page for a Bible exam on King Solomon and the Temple, 1 Kings 3-7. The scroll is a timeline: an illustrated scene, tappable concept cards and a short quiz that lights a lamp. Night-teal illustration, coral and gold. Also: Bible lesson, Tanakh review, study guide.">
+<meta name="claude:search" content="An interactive Hebrew study page for a Bible exam on King Solomon and the Temple, 1 Kings 3-7. The scroll is a timeline of eight illustrated stations with concept cards, short quizzes that light a lamp, a tappable Temple floor plan, a one-screen recap and a final exam. A recorded voice reads along and waits at questions. Also: Bible lesson, Tanakh review, study guide.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a2f38">
@@ -23,15 +23,15 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 /* sticky bar */
 #bar{position:sticky;top:0;z-index:5;background:var(--night);color:#fff;padding:8px 16px 11px;display:flex;align-items:center;gap:12px}
 #bar a{flex:none;width:44px;height:44px;margin:-4px -10px -4px 0;display:grid;place-items:center;color:#fff}
-#bar p{flex:1;font-size:15px;line-height:1.3}#bar b{display:block;font-size:17px;font-weight:600}
-#lamps{display:flex;gap:3px;flex:none}#lamps svg{width:15px;height:22px}
+#bar p{flex:1;font-size:15px;line-height:1.3}#bar b{display:block;font-size:17px;font-weight:600;line-height:1.15}
+#lamps{display:flex;gap:2px;flex:none}#lamps svg{width:12px;height:18px}
 .flame{fill:none;stroke:#8fb3b7;stroke-width:1.6}.lit .flame{fill:var(--gold);stroke:var(--gold)}
 #bar i{position:absolute;inset:auto 0 0;height:4px;background:#ffffff26}#bar i::after{content:"";position:absolute;inset:0;background:var(--gold);transform:scaleX(var(--p,0));transform-origin:right}
 /* scene */
 .scene{background:linear-gradient(#0a2f38,#14545d 45%,#3c8583 72%,#e9a283);color:#fff;overflow:hidden;text-align:center}
 .scene header{padding:26px 20px 0;position:relative;z-index:1}
 .scene p{font-size:17px;color:#d5ebea}
-h1{font-size:clamp(38px,11vw,52px);line-height:1.08;font-weight:700;margin-top:4px}
+.title{font-size:clamp(38px,11vw,52px);line-height:1.08;font-weight:700;margin:4px 0 0}
 .scene svg{display:block;width:min(100%,560px);height:auto;margin:-6px auto 0;overflow:visible}
 .tw{animation:tw 4s ease-in-out infinite alternate}.tw:nth-child(3n){animation-delay:-2s}.tw:nth-child(3n+1){animation-delay:-3s}
 @keyframes tw{to{opacity:.25}}
@@ -41,9 +41,10 @@ h1{font-size:clamp(38px,11vw,52px);line-height:1.08;font-weight:700;margin-top:4
 #sceneflame,#glow{opacity:0;transition:opacity .8s}.done #sceneflame,.done #glow{opacity:1}
 /* timeline */
 .track{position:relative;max-width:680px;margin:auto;padding:8px 62px 0 18px}
-#line{position:absolute;top:0;right:8px;width:44px;height:100%;overflow:visible;pointer-events:none}
-#line path{fill:none;stroke-width:5;stroke-linecap:round}#way{stroke:var(--line)}#go{stroke:var(--coral)}
+.line{position:absolute;top:0;right:8px;width:44px;height:100%;overflow:visible;pointer-events:none}
+.line path{fill:none;stroke-width:5;stroke-linecap:round}.way{stroke:var(--line)}.gone{stroke:var(--coral)}
 .stop{position:relative;padding-block:30px}
+.node text{font:700 17px Rubik,Arial,sans-serif}
 .stop>svg.node{position:absolute;right:-54px;top:26px;width:44px;height:44px;border-radius:50%;background:var(--bg);border:4px solid var(--line);padding:6px;color:var(--soft);transition:border-color .3s,color .3s}
 .stop.on>svg.node{border-color:var(--coral);color:var(--coral)}
 .done .stop.quiz>svg.node{background:var(--gold);border-color:var(--gold);color:#3b2600}
@@ -69,10 +70,10 @@ q{quotes:"״" "״";font-size:1.12em;font-weight:500}
 .got svg{width:44px;height:44px;grid-row:1/3;background:var(--night);border-radius:12px;padding:6px}
 .got b{font-weight:600;line-height:1.3}.got span{font-size:16px;line-height:1.35;color:var(--soft)}.got .y{color:var(--ok);font-weight:600}
 /* checkpoint */
-#quiz{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px 16px;scroll-margin-top:84px}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px 16px;scroll-margin-top:84px}
 .step{font-size:15px;color:var(--soft)}
-#quiz h3{font-size:21px;line-height:1.4;font-weight:600;margin:4px 0 14px}
-#quiz h3 q{font-size:1.15em}
+.box h3{font-size:21px;line-height:1.4;font-weight:600;margin:4px 0 14px}
+.box h3 q{font-size:1.15em}
 .opt{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin-top:10px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);text-align:right;line-height:1.35}
 .opt:disabled{cursor:default;color:var(--soft)}
 .opt svg{flex:none;width:24px;height:24px;margin-inline-start:auto}
@@ -82,18 +83,44 @@ q{quotes:"״" "״";font-size:1.12em;font-weight:500}
 .say{margin-top:16px}.say b{display:block;font-size:20px;font-weight:700}
 .go{display:block;width:100%;min-height:54px;margin-top:16px;border:0;border-radius:14px;background:#bf3a29;color:#fff;font-weight:600;font-size:18px}
 .go.quiet{background:none;border:2px solid var(--line);color:var(--ink)}
-#quiz .card{margin-top:14px;background:var(--bg)}#quiz .card .in{padding-top:14px}
+.box .card{margin-top:14px;background:var(--bg)}.box .card .in{padding-top:14px}
 .win{text-align:center}.win svg{overflow:visible;width:190px;max-width:70%;margin:auto;display:block}.win h3{font-size:26px!important;margin:6px 0 4px!important}
 .win .fl{transform-box:fill-box;transform-origin:50% 100%;animation:lit .7s cubic-bezier(.3,1.6,.5,1) both}@keyframes lit{from{transform:scale(0)}}
-.next{padding:18px 0 90px;color:var(--soft);font-size:16px}
-@media(min-width:700px){.track{padding-right:80px}#line{right:20px}.stop>svg.node{right:-60px}}
+@media(min-width:700px){.track{padding-right:80px}.line{right:20px}.stop>svg.node{right:-60px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.verse .ref{font-family:Rubik,Arial,sans-serif;font-weight:400}
+.dur{display:inline-block;margin-top:8px;font-weight:600;color:#ffe2a8!important}
+.scene+.track{padding-top:8px}article:last-child .track{padding-bottom:90px}
+.hd{display:flex;align-items:center;gap:12px;margin-bottom:12px}.hd h2{margin:0;flex:1}
+.play{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:var(--teal);color:var(--bg);display:grid;place-items:center;padding:0}
+.play svg{width:24px;fill:currentColor}.play .b,.play.on .a{display:none}.play.on .b{display:inline}.play.on{background:var(--gold);color:#2b1c00}
+#bar .play{background:#fff;color:#0a2f38;width:44px;height:44px;margin-block:-2px}#bar .play.on{background:var(--gold)}
+.now{border-radius:10px;background:color-mix(in srgb,var(--gold) 26%,transparent);box-shadow:0 0 0 7px color-mix(in srgb,var(--gold) 26%,transparent)}
+.exam.now,.opt.now{box-shadow:0 0 0 3px var(--gold)}.planbox.now,.cmp.now{background:var(--card);border-radius:18px;box-shadow:0 0 0 3px var(--gold)}
+#tip{position:fixed;inset:auto 16px 20px;z-index:6;max-width:420px;margin:auto;padding:12px 16px;border-radius:14px;background:var(--night);color:#fff;text-align:center;box-shadow:0 4px 18px #0006}
+.card.flag{border-color:var(--coral)}.flag>button small{color:var(--coral);font-weight:600}.flag .exam{background:var(--coralwash)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two div{background:var(--wash);border-radius:12px;padding:12px;font-size:16px;line-height:1.4}.two b{display:block;font-size:18px;color:var(--teal)}.two strong{font-weight:700;color:var(--coral)}
+.bars,.turn,.mini{list-style:none;margin:0;padding:0}.bars li{display:grid;grid-template-columns:1fr auto;font-size:16px;margin-top:8px}.bars i{grid-column:1/3;height:14px;border-radius:4px;background:var(--coral);min-width:5px}
+.turn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:16px}.turn li{background:var(--wash);border-radius:12px;padding:12px 4px;line-height:1.35}.turn b{display:block;font-size:15px;font-weight:500}.turn .w{background:#bf3a29;color:#fff}
+.cmp,.planbox{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px}.cards+.planbox{margin:16px 0 0}
+.cmp h3,.planbox h3{font-size:20px;line-height:1.3;font-weight:600}.cmp p{margin-top:10px}.planbox .note{margin-top:4px}
+.yrs{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin-top:4px}.yrs i{aspect-ratio:1/1.5;border-radius:4px;background:var(--gold)}.yrs.p i{background:var(--coral)}
+.plan{display:block;width:100%;max-width:400px;margin:10px auto;--wall:#a08c70}.plan [data-p]{cursor:pointer}.plan text{font:600 17px Rubik,Arial,sans-serif;fill:var(--ink);text-anchor:middle;pointer-events:none}.plan .n{font-size:15px}.plan .w{fill:#08313a}
+.room{fill:var(--wash)}.sel .room{fill:var(--gold)}.sel .room+text{fill:#2b1c00}.new{fill:#d98a3d;stroke:#8a4a18;stroke-width:1.5}.ox{fill:#a65a1e}.sel .new,.sel path[fill="#f5b52e"]{stroke:var(--coral);stroke-width:4}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:46px;padding:0 16px;border:2px solid var(--line);border-radius:23px;background:var(--bg)}.chips .sel{background:var(--gold);border-color:var(--gold);color:#2b1c00;font-weight:600}
+.told{min-height:3.2em;margin-top:12px}.mini li{margin-top:6px}.in p{margin-top:10px}
+.opt.pick{border-color:var(--teal);color:var(--ink)}.opt i{margin-inline-start:auto;font-style:normal;font-weight:700;width:30px;height:30px;border-radius:50%;background:var(--night);color:#fff;display:grid;place-items:center;flex:none}
+textarea{display:block;width:100%;font:inherit;font-size:17px;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px;resize:vertical}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.recap{list-style:none;margin:0;padding:0}.recap a,.review a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;padding:4px 0;min-height:48px;border-top:1.5px solid var(--line)}.recap span{font-size:14px;line-height:1.28}.recap b{display:block;font-size:16px;font-weight:600}.recap a>svg,.review svg{flex:none;width:38px;height:38px;background:var(--night);border-radius:10px;padding:5px}
+.recap em{font-style:normal;font-weight:600;color:var(--coral);white-space:nowrap;margin-inline-start:6px}.recap em svg{width:15px;height:15px;vertical-align:-2px;margin-inline-end:2px}
+#recap .stop{padding-block:14px}#recap .hd{margin-bottom:6px}#recap h2{font-size:23px}#recap .node{top:8px!important}
+@media(max-width:400px){#bar{gap:8px;padding-inline:12px}#bar p{font-size:14px}#bar b{font-size:16px}}
 </style></head><body>
 <div id="bar"><a href="./" id="home" aria-label="חזרה לבחירת מקצוע" hidden><svg viewBox="0 0 24 24" width="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-<p><b id="where">החלום בגבעון</b><span id="count"></span></p><div id="lamps" role="img"></div><i></i></div>
-<main id="s1">
-<section class="scene"><header><p>שלמה והמקדש, מלכים א׳ פרק ג׳</p><h1>החלום בגבעון</h1></header>
-<svg viewBox="0 0 400 335" role="img" aria-label="לילה בגבעון. שלמה הצעיר ישן ליד מזבח אבן, הכתר לידו. בענן החלום שלו יש לב עם אוזן.">
+<p><b id="where"></b><span id="count"></span></p><div id="lamps" role="img"></div><button class="play" id="bar-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M7 4.500v15l12.500-7.500z"/><path class="b" d="M6 5h4.500v14H6zM13.500 5H18v14h-4.500z"/></svg></button><i></i></div>
+<main id="all"></main><p id="tip" role="status" hidden>רוצים לשמוע שוב? גללו קצת למעלה.</p>
+<template id="scene1">
 <defs><radialGradient id="gl"><stop stop-color="#ffd36b" stop-opacity=".75"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
 <linearGradient id="cl" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3df"/><stop offset="1" stop-color="#ffcdb6"/></linearGradient>
 <clipPath id="bk"><path d="M270 246C246 230 214 240 184 249C154 258 132 243 110 258C98 268 98 288 102 300H272C284 284 282 260 270 246Z"/></clipPath></defs>
@@ -121,47 +148,130 @@ q{quotes:"״" "״";font-size:1.12em;font-weight:500}
 <!-- lamp -->
 <circle id="glow" cx="30" cy="282" r="62" fill="url(#gl)"/>
 <path d="M8 296C8 289 18 288 30 291L48 286C52 288 50 293 46 296C44 308 14 310 8 296Z" fill="#c97b4a"/><path d="M8 296C14 310 44 308 46 296C38 302 20 303 8 296Z" fill="#8f4d2a"/><path id="sceneflame" d="M48 286C40 277 48 272 49 262C57 272 59 279 48 286Z" fill="#ffd36b"/>
-</svg></section>
-<div class="track"><svg id="line" aria-hidden="true"><path id="way"/><path id="go" pathLength="1" stroke-dasharray="1 1"/></svg>
-<section class="stop"><svg class="node" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M19 14.500A8 8 0 0 1 9.500 5a8 8 0 1 0 9.500 9.500z"/></svg>
-<h2>לילה אחד, בקשה אחת</h2><div class="story">
-<p>שלמה רק התחיל למלוך. הוא עולה לגבעון ומקריב שם קורבנות.</p>
-<p>בלילה ה׳ נראה אליו בחלום ואומר: <q>שְׁאַל מָה אֶתֶּן־לָךְ</q> <span class="ref">(ג׳, ה)</span>.</p>
-<p>שלמה יכול לבקש הכול. הוא מבקש דבר אחד: לב שומע.</p></div>
-<p class="note">הסיפור כתוב במילים שלנו. ציטוט מהתנ״ך מופיע עם ניקוד ומספר פסוק.</p></section>
-<section class="stop"><svg class="node" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="11" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3"/></svg>
-<h2>מה צריך לזכור</h2><div id="cards"></div></section>
-<section class="stop quiz"><svg class="node" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c-5 0-7-3-7-7 0-5 5-6 6-13 5 4 8 8 8 13 0 4-2 7-7 7z"/></svg>
-<h2>בדיקה קצרה</h2><div id="quiz"></div></section>
-<p class="next">בהמשך הדרך: משפט שלמה</p>
-</div></main>
+</template>
 <script>{
 const $=i=>document.getElementById(i);
-const TOTAL=8;
-/* ---------- pictures ---------- */
+/* ---------- small pictures ---------- */
 const HEART='<path d="M24 42C2 29 2 11 13 8c6-1 9 3 11 7 2-4 5-8 11-7 11 3 11 21-11 34z" fill="#e8573d"/><path d="M18 27c-3-7 1-12 6-12s8 5 5 9c-2 3-3 3-4 6-1 4-5 3-5 0" fill="none" stroke="#fff3df" stroke-width="2.800" stroke-linecap="round"/>';
 const CROWN='<path d="M8 38L5 14l10 9 9-15 9 15 10-9-3 24z" fill="#f5b52e"/><path d="M26 38L24 8l9 15 10-9-3 24z" fill="#cf8c17"/><path d="M8 34h32v6H8z" fill="#ffd36b"/>';
 const COINS='<g stroke="#a86f10" stroke-width="1.500"><ellipse cx="18" cy="38" rx="13" ry="5" fill="#cf8c17"/><ellipse cx="18" cy="32" rx="13" ry="5" fill="#f5b52e"/><ellipse cx="18" cy="26" rx="13" ry="5" fill="#ffd36b"/></g><path d="M25 22l-2-13 6 5 5-8 5 8 6-5-2 13z" fill="#f5b52e"/>';
 const GLASS='<path d="M13 8h22c0 10-8 12-8 16s8 6 8 16H13c0-10 8-12 8-16s-8-6-8-16z" fill="#cfeceb"/><path d="M17 14h14c-2 5-6 6-7 9-1-3-5-4-7-9zM15 40c1-6 6-7 9-9 3 2 8 3 9 9z" fill="#f5b52e"/><path d="M10 5h28v5H10zM10 38h28v5H10z" fill="#c97b4a"/>';
 const SWORD='<path d="M38 5l5 5-22 23-6-6z" fill="#dfeceb"/><path d="M43 10L21 33l-3-3L40.500 7.500z" fill="#9dbdbd"/><path d="M10 25l13 13-3 3L7 28z" fill="#f5b52e"/><path d="M12 32l4 4-6 7-5-5z" fill="#c97b4a"/>';
 const pic=(p,c='')=>`<svg class="${c}" viewBox="0 0 48 48" aria-hidden="true">${p}</svg>`;
-const YES='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
-const NO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-/* ---------- content. A card's parts: text = what the Bible says, view = later interpretation ---------- */
-const STATIONS=[{id:1,name:'החלום בגבעון',
+/* ---------- scenes: 400 x 300, feet stand on the ground; wide shapes run past the edges ---------- */
+const SKIN='#d6946a',SKIN2='#b97750',HAIR='#3a2220';
+/* a figure standing at x,y (feet), about 90 high. o: robe, dark, hair, veil, beard, crown, arms [path], face, flip */
+const man=(x,y,s,o)=>`<g transform="translate(${x} ${y}) scale(${o.flip?-s:s} ${s})">${o.back||''}
+<path d="M-20 0C-21-38-16-62 0-62C16-62 21-38 20 0Z" fill="${o.robe}"/><path d="M7 0C10-26 9-48 1-62C16-62 21-38 20 0Z" fill="${o.dark}"/>${o.belt?`<path d="M-19-29C-6-25 8-25 19-29V-23C8-19-6-19-19-23Z" fill="${o.belt}"/>`:''}
+<path d="M-5-68h10v9q-5 5-10 0z" fill="${SKIN2}"/>${o.veil?`<path d="M-17-58C-22-88-14-101 0-101C14-101 22-88 17-58C10-52-10-52-17-58Z" fill="${o.veil}"/>`:`<path d="M-15-76C-18-94-9-101 1-101C13-101 18-92 15-76Z" fill="${o.hair||HAIR}"/>`}
+<ellipse cy="-79" rx="12" ry="14" fill="${SKIN}"/><path d="M4-92C13-90 14-68 2-65C10-70 9-84 4-92Z" fill="${SKIN2}"/>${o.veil?`<path d="M-13-82C-11-98 11-98 13-82C8-92-8-92-13-82Z" fill="${o.veil}"/>`:`<path d="M-13-82C-13-97 11-99 13-82C6-88-4-91-13-82Z" fill="${o.hair||HAIR}"/>`}
+${o.beard?`<path d="M-12-78C-13-60-6-56 0-56C6-56 13-60 12-78C9-70 5-71 0-71C-5-71-9-70-12-78Z" fill="${o.hair||HAIR}"/>`:''}
+<circle cx="-4.500" cy="-80" r="1.700" fill="#2a1614"/><circle cx="4.500" cy="-80" r="1.700" fill="#2a1614"/><path d="${o.face==='sad'?'M-4-70q4-4 8 0':o.face==='flat'?'M-4-71h8':'M-4-73q4 4 8 0'}" fill="none" stroke="${o.beard?'#e9b38e':'#6e3626'}" stroke-width="1.800" stroke-linecap="round"/>
+${o.crown?`<path d="M-13-92L-16-108L-7-101L0-112L7-101L16-108L13-92Z" fill="#f5b52e"/><path d="M3-92L0-112L7-101L16-108L13-92Z" fill="#cf8c17"/>`:''}${(o.arms||[]).map(([d,hx,hy])=>`<path d="${d}" fill="none" stroke="${o.dark}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${hx}" cy="${hy}" r="5" fill="${SKIN}"/>`).join('')}${o.hold||''}</g>`;
+const row=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const horse=(x,y,s,c,d)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-30-34C-44-34-46-20-43-8" fill="none" stroke="${d}" stroke-width="6" stroke-linecap="round"/><path d="M-24-20L-27 0M-15-18L-14 0" stroke="${d}" stroke-width="7" stroke-linecap="round"/><path d="M14-18L12 0M22-20L27 0" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M-32-28C-32-42-14-42 4-40C14-44 18-56 24-68L31-76L33-68L50-56C53-50 48-46 43-48L35-51C33-38 32-26 24-18C8-12-12-12-24-16C-31-18-32-22-32-28Z" fill="${c}"/><path d="M24-68L31-76C22-74 10-56 8-41L16-43C18-52 22-60 24-68Z" fill="${d}"/><circle cx="35" cy="-61" r="1.800" fill="#2a1614"/></g>`;
+const ox=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-13-24C-24-24-25-36-19-40C-19-32-14-31-9-30M13-24C24-24 25-36 19-40C19-32 14-31 9-30" fill="#f3d9a6"/><path d="M-12-30C-6-34 6-34 12-30L9-10C6-3-6-3-9-10Z" fill="#c97a35"/><path d="M3-33C8-33 10-31 12-30L9-10C7-5 4-4 1-4Z" fill="#9a5421"/><path d="M-7-13h14v6q-7 5-14 0z" fill="#e6a866"/><circle cx="-5.500" cy="-22" r="1.700" fill="#2a1614"/><circle cx="5.500" cy="-22" r="1.700" fill="#2a1614"/></g>`;
+const cedar=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-3 0h6l-1-60h-4z" fill="#6b4226"/><path d="M-30-14C-16-24 16-24 30-14C14-10-14-10-30-14ZM-25-30C-12-40 12-40 25-30C10-26-10-26-25-30ZM-18-46C-8-56 8-56 18-46C8-43-8-43-18-46ZM-10-60C-4-70 4-70 10-60C4-58-4-58-10-60Z" fill="#1f6b52"/><path d="M4-21C16-21 24-18 30-14C22-12 14-11 6-11ZM4-37C14-37 20-34 25-30C18-28 12-27 6-27ZM3-53C10-53 14-50 18-46C12-44 8-44 4-44Z" fill="#144c3c"/></g>`;
+const SCENES={1:document.getElementById('scene1').innerHTML,
+2:`<path d="M-900-200h2200v500h-2200z" fill="none"/>
+${row(12,i=>{const x=-420+i*110-(i>=0?0:0);return`<path d="M${x} -40h34v262h-34z" fill="#a8483f"/><path d="M${x+22} -40h12v262h-12z" fill="#83322f"/><path d="M${x-7} 214h48v14h-48z" fill="#c4675a"/>`})}
+<path d="M-900 226H1300V400H-900Z" fill="#d8a56d"/><path d="M-900 226H1300v9H-900z" fill="#b97f48"/><path d="M-900 268H1300M-100 300L20 235M90 300L130 235M310 300L270 235M500 300L380 235" stroke="#b97f48" stroke-width="2"/>
+<path d="M128 214h144v18H128z" fill="#f0cf9c"/><path d="M112 230h176v18H112z" fill="#dcb179"/><path d="M212 214h60v18h-60zM212 230h76v18h-76z" fill="#b98953" opacity=".55"/>
+<path d="M156 214V92C156 62 244 62 244 92V214Z" fill="#f5b52e"/><path d="M212 71C232 72 244 80 244 92V214H212Z" fill="#cf8c17"/><path d="M168 200V98C168 80 232 80 232 98V200Z" fill="#8f2331"/>
+${man(200,214,1.08,{robe:'#2b7f86',dark:'#1b5c63',belt:'#f5b52e',crown:1,face:'flat',arms:[['M-14-50C-26-44-28-34-24-28',-24,-26],['M14-50C30-50 36-58 40-64',41,-66]]})}
+<path d="M142 188h28v26h-28zM230 188h28v26h-28z" fill="#f5b52e"/><path d="M246 188h12v26h-12z" fill="#cf8c17"/>
+${man(330,262,1.15,{robe:'#6a4a86',dark:'#4d3365',veil:'#f0dcc0',face:'flat',arms:[['M-13-50C-20-36-2-34 10-38',11,-38],['M13-50C20-38 2-32-9-35',-10,-35]]})}
+${man(74,266,1.15,{robe:'#e9835f',dark:'#c25f40',veil:'#fff0dc',face:'sad',arms:[['M-13-50C-8-40 14-40 30-46',33,-47],['M13-50C24-48 34-54 40-60',42,-62]]})}
+<ellipse cx="200" cy="284" rx="50" ry="8" fill="#a56c39"/><path d="M154 258C158 288 242 288 246 258C224 268 176 268 154 258Z" fill="#a86b32"/><path d="M154 258C176 268 224 268 246 258" fill="none" stroke="#7b4a1d" stroke-width="4" stroke-linecap="round"/><path d="M164 262C166 244 200 242 236 260C216 268 184 268 164 262Z" fill="#fff0dc"/><circle cx="178" cy="252" r="11" fill="${SKIN}"/><path d="M168 249C169 239 186 238 189 248C182 244 175 245 168 249Z" fill="${HAIR}"/><path d="M172 254q2 2 4 0M180 254q2 2 4 0" fill="none" stroke="#2a1614" stroke-width="1.500" stroke-linecap="round"/>
+<g transform="translate(289 116) rotate(24)"><path d="M-5-70L0-82L5-70V0H-5Z" fill="#eef5f4"/><path d="M0-82L5-70V0H0Z" fill="#a9c0c2"/><path d="M-16 0h32v6h-32z" fill="#f5b52e"/><path d="M-4 6h8v20h-8z" fill="#7b4a1d"/><circle cy="29" r="5" fill="#f5b52e"/></g>`,
+3:`<circle cx="366" cy="22" r="25" fill="#ffd36b"/><path d="M-900 190C-400 120-60 176 80 150C150 138 190 128 250 130C330 132 380 146 420 148C700 110 1000 160 1300 140V400H-900Z" fill="#8cc08a"/><path d="M-900 214C-300 180-40 208 120 194C240 184 330 214 470 192C800 160 1000 200 1300 190V400H-900Z" fill="#5fa06d"/>
+<g>${horse(300,132,.62,'#8a5230','#5d331b')}${horse(262,136,.62,'#f3e3cd','#c9ad8b')}</g><g transform="translate(-32 -54)"><path d="M236 158h26l5 22h-30z" fill="#d4472f"/><path d="M262 178L300 172" stroke="#5d331b" stroke-width="3"/><circle cx="250" cy="184" r="11" fill="none" stroke="#5d331b" stroke-width="4"/><path d="M250 173v22M239 184h22" stroke="#5d331b" stroke-width="2"/></g>
+<path d="M-900 244C-300 218-20 240 150 234C260 230 340 246 480 232C800 214 1000 236 1300 228V400H-900Z" fill="#3b7f57"/>
+<path d="M84 270C90 220 80 190 88 150L104 150C102 190 104 226 114 270Z" fill="#7a5233"/><path d="M98 270C98 220 96 190 97 150H104C102 190 104 226 114 270Z" fill="#573821"/>
+<path d="M22 150C2 128 16 92 44 92C46 60 98 46 118 70C148 58 180 84 170 112C192 130 176 162 148 158C130 178 92 176 80 162C58 174 30 170 22 150Z" fill="#2f8a4f"/><path d="M118 70C148 58 180 84 170 112C192 130 176 162 148 158C130 178 92 176 80 162C120 160 146 130 118 70Z" fill="#216b3d"/>
+${[[48,124],[76,100],[104,136],[134,104],[150,134],[66,150]].map(([x,y])=>`<path d="M${x} ${y-7}C${x+3} ${y-3} ${x+7} ${y} ${x+6} ${y+5}C${x+4} ${y+10} ${x-4} ${y+10} ${x-6} ${y+5}C${x-7} ${y} ${x-3} ${y-3} ${x} ${y-7}Z" fill="#7a3a78"/>`).join('')}
+<path d="M206 270V150M356 270V150" stroke="#7a5233" stroke-width="8"/><path d="M190 150H372" stroke="#8f6340" stroke-width="9" stroke-linecap="round"/><path d="M192 146C200 126 226 130 236 142C246 122 274 126 282 140C294 122 322 126 330 142C344 128 368 132 372 150C340 158 224 158 192 146Z" fill="#4aa35c"/><path d="M282 140C294 122 322 126 330 142C344 128 368 132 372 150C350 155 316 156 282 156Z" fill="#2f8a4f"/>
+${[[226,160],[282,162],[336,160]].map(([x,y])=>[[0,0],[8,0],[16,0],[4,7],[12,7],[8,14]].map(([a,b])=>`<circle cx="${x+a-8}" cy="${y+b}" r="5" fill="${a>8?'#5b2a63':'#7a3a86'}"/>`).join('')).join('')}
+${man(56,284,.92,{robe:'#e9835f',dark:'#c25f40',beard:1,arms:[['M-14-50C-26-42-24-30-16-24',-14,-24],['M14-50C26-44 32-50 36-58',37,-60]]})}${man(140,286,.86,{robe:'#f2c14b',dark:'#cf982a',veil:'#fff0dc',arms:[['M-14-50C-22-40-12-32-2-32',0,-32],['M14-50C22-40 12-32 4-32',4,-32]]})}
+${man(282,286,.98,{robe:'#2b7f86',dark:'#1b5c63',belt:'#f5b52e',crown:1,arms:[['M-14-50C-28-46-34-54-38-62',-39,-64],['M14-50C22-40 20-30 14-24',13,-23]]})}
+<path d="M238 216C232 208 236 200 244 201C250 194 260 200 256 208L266 214C258 222 246 224 238 216Z" fill="#f3e3cd"/><path d="M236 205l-8 2 8 3z" fill="#e9835f"/><circle cx="242" cy="205" r="1.500" fill="#2a1614"/>`,
+4:`<circle cx="210" cy="112" r="30" fill="#ffe2a8"/><path d="M-900 178C-500 60-300 120-160 60C-90 30-40 100 0 70C50 34 90 110 140 136L200 178Z" fill="#6f8fa3"/><path d="M-46 62L0 70C50 34 90 110 140 136L200 178H60C40 130 0 100-46 62Z" fill="#547587"/><path d="M8 63C24 48 40 56 56 74C44 70 40 82 30 72C22 78 16 68 8 63Z" fill="#f4f7f7"/>
+<path d="M-900 172H1300V400H-900Z" fill="#1d7f97"/><path d="M-900 172H1300V206C900 200 700 212 400 204C200 198 0 212-900 206Z" fill="#3aa0ae"/>
+<path d="M174 178h72M160 188h100M182 197h56" stroke="#ffe2a8" stroke-width="3" stroke-linecap="round"/>
+<path d="M-900 190C-200 180-60 190 60 196C100 198 116 214 86 226C20 246-300 250-900 250Z" fill="#2f7a55"/>
+${cedar(-46,222,1.150)}${cedar(18,226,1.350)}${cedar(66,214,1)}${cedar(-110,220,1.200)}${cedar(-190,226,1.400)}
+<path d="M196 214C210 238 288 238 306 208C290 216 220 218 196 214Z" fill="#8a4a24"/><path d="M250 230C280 230 298 222 306 208C296 213 274 216 250 216Z" fill="#623116"/><path d="M250 216V132" stroke="#623116" stroke-width="5"/><path d="M214 142C234 150 268 150 290 140C296 164 294 184 288 198C266 206 236 206 216 200C224 180 222 160 214 142Z" fill="#fff0dc"/><path d="M233 147L236 203M252 149L254 205M271 146L273 202" stroke="#d4472f" stroke-width="7"/>
+<path d="M196 218C180 222 172 232 160 238" fill="none" stroke="#fff0dc" stroke-width="2"/>
+<g>${row(5,i=>`<path d="M${66+i*4} ${232+i*8}h92" stroke="${i%2?'#8f5a32':'#a96d3f'}" stroke-width="9" stroke-linecap="round"/><circle cx="${158+i*4}" cy="${232+i*8}" r="4" fill="#e6b27c"/>`)}<path d="M92 226L108 272M138 226L152 272" stroke="#fff0dc" stroke-width="3"/></g>
+<path d="M40 250q12-6 24 0t24 0M300 238q12-6 24 0t24 0M160 262q10-5 20 0t20 0" fill="none" stroke="#8fd0d3" stroke-width="3" stroke-linecap="round"/>
+<path d="M1300 246C700 236 420 238 330 252C262 262 220 282 206 320H1300Z" fill="#edc98f"/><path d="M1300 262C700 252 430 256 350 268C290 278 262 296 254 320H1300Z" fill="#dcb072"/>
+${man(368,290,.96,{robe:'#2b7f86',dark:'#1b5c63',belt:'#f5b52e',crown:1,arms:[['M-14-50C-26-50-36-54-42-60',-44,-62],['M14-50C22-40 20-30 14-24',13,-23]]})}
+<path d="M262 292C258 268 266 262 272 258L268 252H288L284 258C292 262 298 270 294 292Z" fill="#c9a06a"/><path d="M282 258C292 262 298 270 294 292H280Z" fill="#a37b48"/><path d="M266 252C268 242 288 242 290 252Z" fill="#f5c652"/><path d="M272 246v-14M278 245v-17M284 246v-14" stroke="#d99a1f" stroke-width="3" stroke-linecap="round"/>
+<path d="M304 294C296 276 302 268 310 264V256h12v8C330 268 336 276 328 294Z" fill="#c4633b"/><path d="M318 264h4C330 268 336 276 328 294H317Z" fill="#96451f"/><path d="M306 253h20v5h-20z" fill="#e08a5f"/>`,
+5:`<circle cx="70" cy="40" r="24" fill="#ffe9b8"/><path d="M-900 150C-500 110-200 140 0 126C160 116 300 150 460 120C800 90 1000 130 1300 110V400H-900Z" fill="#d98d50"/>
+<path d="M1300 40H330V84H282V128H232V176H180V226H-900V400H1300Z" fill="#ecd2a6"/><path d="M1300 74H330V84H282V96H1300ZM1300 128H232V142H1300ZM1300 176H180V190H1300Z" fill="#c9a673"/><path d="M372 84V40M330 128V96M382 128V96M290 176V142M346 176V142M240 226V190M304 226V190M366 226V190" stroke="#b48f5c" stroke-width="3"/>
+<path d="M-900 226H1300V400H-900Z" fill="#c98a4f"/><path d="M-900 226H1300v8H-900z" fill="#a96e3a"/>
+${man(352,84,.72,{robe:'#6a2434',dark:'#4b1723',beard:1,face:'flat',arms:[['M-14-50C-26-46-30-50-34-56',-35,-58],['M14-50C24-44 24-34 20-28',19,-27]],hold:'<path d="M-35-84V0" stroke="#5d331b" stroke-width="5" stroke-linecap="round"/>'})}
+${man(292,226,.92,{robe:'#e9835f',dark:'#c25f40',face:'flat',arms:[['M-14-50C-24-54-24-64-20-72',-19,-74],['M14-50C2-42-14-40-24-40',-26,-40]],hold:'<path d="M-30-90L-8-64" stroke="#5d331b" stroke-width="4" stroke-linecap="round"/><path d="M-38-90l12-10 6 8-12 9z" fill="#7d8b90"/><path d="M-40-46L-26-36" stroke="#7d8b90" stroke-width="5" stroke-linecap="round"/>'})}
+<path d="M210 192h48v34h-48z" fill="#f7e6c6"/><path d="M240 192h18v34h-18z" fill="#d6b888"/>
+${[[160,280,'#2b7f86','#1b5c63'],[96,284,'#f2c14b','#cf982a'],[32,288,'#e9835f','#c25f40']].map(([x,y,a,b],i)=>man(x,y,.92,{robe:a,dark:b,face:i===1?'sad':'flat',back:'',arms:[['M-14-50C-26-60-26-84-20-104',-19,-106],['M14-50C26-60 26-84 20-104',19,-106]],hold:`<path d="M-29-142h58v36h-58z" fill="#f4e3c3"/><path d="M8-142h21v36h-21z" fill="#cfb083"/><path d="M-29-142h58v7h-58z" fill="#fff3da"/>`})).join('')}
+<path d="M226 292l10-34h54l10 34z" fill="#f4e3c3"/><path d="M264 258h26l10 34h-34z" fill="#cfb083"/><path d="M318 296l8-24h44l8 24z" fill="#f4e3c3"/><path d="M350 272h20l8 24h-28z" fill="#cfb083"/><path d="M196 298l9-9M208 300l12-5M308 290l7-6" stroke="#f4e3c3" stroke-width="5" stroke-linecap="round"/>`,
+6:`<circle cx="60" cy="150" r="34" fill="#ffe9b8"/><path d="M-900 200C-500 150-200 190 0 176C160 166 300 196 460 172C800 146 1000 180 1300 170V400H-900Z" fill="#c98b78"/><path d="M-900 240C-300 218 0 236 160 230C300 226 420 240 520 232C800 220 1000 236 1300 232V400H-900Z" fill="#8f6a62"/>
+<path d="M118 252V72H300V252Z" fill="#f3e2c2"/><path d="M252 72h48v180h-48z" fill="#cdb288"/>${row(7,i=>`<path d="M118 ${98+i*22}H300" stroke="#c4a778" stroke-width="2.500"/>`)}${row(7,i=>`<path d="M${146+(i%2)*14} ${76+i*22}v22M${276-(i%2)*12} ${76+i*22}v22" stroke="#c4a778" stroke-width="2.500"/>`)}
+<path d="M118 72V50h34v22zM170 72V50h40v22z" fill="#fff0d2"/><path d="M118 72h182v5H118z" fill="#b79663"/>
+<path d="M176 252V146C176 128 242 128 242 146V252Z" fill="#5a2d18"/><path d="M182 252V150C182 136 236 136 236 150V252Z" fill="#8a4a24"/><path d="M209 140V252" stroke="#5a2d18" stroke-width="3"/><circle cx="202" cy="200" r="3.500" fill="#f5b52e"/><circle cx="216" cy="200" r="3.500" fill="#f5b52e"/>
+<path d="M312 254V34M352 254V34" stroke="#7a4d2a" stroke-width="7" stroke-linecap="round"/><path d="M300 74H364M300 134H364M300 194H364M312 194L352 134M312 134L352 74" stroke="#9a6638" stroke-width="6" stroke-linecap="round"/>
+${man(332,72,.66,{robe:'#e9835f',dark:'#c25f40',beard:1,arms:[['M-14-50C-28-48-36-46-44-44',-46,-44],['M14-50C0-40-20-36-44-34',-46,-33]]})}
+<path d="M256 28h44v24h-44z" fill="#fff0d2"/><path d="M284 28h16v24h-16z" fill="#cdb288"/><path d="M230 50h52v22h-52z" fill="#fff0d2"/>
+<path d="M-900 250C-300 244 0 254 200 250C400 246 800 252 1300 248V400H-900Z" fill="#6e4f4a"/>
+${man(64,290,1.050,{robe:'#2b7f86',dark:'#1b5c63',belt:'#f5b52e',crown:1,arms:[['M-14-50C-28-52-16-64-4-68',-2,-69],['M14-50C22-40 20-30 14-24',13,-23]]})}
+<path d="M112 292v-34h58v34z" fill="#f3e2c2"/><path d="M150 258h20v34h-20z" fill="#cdb288"/><path d="M182 294v-26h48v26z" fill="#f3e2c2"/><path d="M212 268h18v26h-18z" fill="#cdb288"/>
+<path d="M128 256C120 248 126 238 135 240C142 232 154 238 150 247L162 252C154 260 138 262 128 256Z" fill="#fff"/><path d="M130 246q2 2 4 0" fill="none" stroke="#2a1614" stroke-width="1.500" stroke-linecap="round"/><path d="M127 247l-6 2 6 2z" fill="#e9835f"/>
+${man(288,292,.96,{robe:'#f2c14b',dark:'#cf982a',arms:[['M-14-50C-30-50-34-40-38-34',-40,-32],['M14-50C22-40 20-30 14-24',13,-23]]})}`,
+7:`<circle cx="336" cy="44" r="20" fill="#ffe2cd"/><path d="M-900 200C-500 160-200 190 0 178C160 170 300 196 460 176C800 150 1000 180 1300 172V400H-900Z" fill="#6d3f74"/><path d="M-900 236C-300 222 0 240 200 234C400 228 800 240 1300 234V400H-900Z" fill="#48295a"/>
+<!-- the Temple, smaller -->
+<path d="M14 236V160H76V236Z" fill="#f3e2c2"/><path d="M58 160h18v76H58z" fill="#cdb288"/><path d="M10 154h70v8H10z" fill="#fff0d2"/><path d="M33 236V194C33 184 57 184 57 194V236Z" fill="#8a4a24"/><path d="M24 236v-52M66 236v-52" stroke="#c97a35" stroke-width="6"/>
+<!-- the palace -->
+<path d="M104 240V112H392V240Z" fill="#f0c9a0"/><path d="M330 112h62v128h-62z" fill="#cf9b70"/><path d="M148 112V58H346V112Z" fill="#f7dab6"/><path d="M302 58h44v54h-44z" fill="#d8a87c"/><path d="M196 58V26H298V58Z" fill="#f0c9a0"/><path d="M268 26h30v32h-30z" fill="#cf9b70"/>
+<path d="M96 106H400V118H96ZM140 52H354V63H140ZM188 20H306V31H188Z" fill="#fff0d2"/><path d="M330 106h70v12h-70zM302 52h52v11h-52zM268 20h38v11h-38z" fill="#e0b98c"/>
+${row(9,i=>`<path d="M${114+i*32} 118h12v118h-12z" fill="#a85a35"/><path d="M${121+i*32} 118h5v118h-5z" fill="#7d3d20"/><path d="M${111+i*32} 118h18v7h-18zM${111+i*32} 230h18v8h-18z" fill="#f5b52e"/>`)}
+${row(6,i=>`<path d="M${162+i*31} 104V84C${162+i*31} 72 ${178+i*31} 72 ${178+i*31} 84V104Z" fill="#ffd36b"/>`)}${row(3,i=>`<path d="M${212+i*28} 50V42C${212+i*28} 34 ${224+i*28} 34 ${224+i*28} 42V50Z" fill="#ffd36b"/>`)}
+<path d="M88 238H408V250H88Z" fill="#fff0d2"/><path d="M72 250H424V262H72Z" fill="#e0b98c"/><path d="M-900 260C-300 256 0 264 200 260C400 256 800 264 1300 258V400H-900Z" fill="#351c45"/>
+<path d="M208 262L176 320H300L262 262Z" fill="#c23b2a"/><path d="M244 262L262 320H300L262 262Z" fill="#982a1d"/>
+${man(238,294,1.020,{robe:'#2b7f86',dark:'#1b5c63',belt:'#f5b52e',crown:1,arms:[['M-14-50C-30-50-36-60-40-68',-41,-70],['M14-50C30-50 36-60 40-68',41,-70]]})}`,
+8:`<path d="M-900 214H1300V400H-900Z" fill="#6d3a22"/><path d="M-900 214H1300v8H-900z" fill="#4d2512"/>
+<!-- furnace -->
+<path d="M-10 236V120C-10 84 78 84 78 120V236Z" fill="#8b5038"/><path d="M50 97C68 100 78 108 78 120V236H50Z" fill="#673523"/><path d="M8 226V166C8 144 58 144 58 166V226Z" fill="#2b120a"/><path d="M16 226C6 200 26 194 24 170C40 182 40 192 44 198C48 192 48 188 47 182C62 198 60 214 52 226Z" fill="#f2703f"/><path d="M26 226C22 212 32 208 32 196C42 206 46 216 42 226Z" fill="#ffd36b"/><path d="M20 90V-60H48V90Z" fill="#673523"/>
+<!-- pillars -->
+${[112,340].map(x=>`<path d="M${x} 44h34v194h-34z" fill="#d98a3d"/><path d="M${x+21} 44h13v194h-13z" fill="#a65a1e"/><path d="M${x+6} 44h5v194h-5z" fill="#f3b670"/><path d="M${x-7} 46C${x-13} 24 ${x-6} 12 ${x+4} 8H${x+30}C${x+40} 12 ${x+47} 24 ${x+41} 46Z" fill="#e39a4c"/><path d="M${x+21} 8h9C${x+40} 12 ${x+47} 24 ${x+41} 46H${x+22}Z" fill="#a65a1e"/><path d="M${x-9} 42h52v8h-52z" fill="#f3b670"/><path d="M${x-2} 30q5 7 10 0t10 0 10 0" fill="none" stroke="#f3b670" stroke-width="3"/><path d="M${x-8} 232h50v12h-50z" fill="#c4752e"/>`).join('')}
+<!-- the sea -->
+<path d="M160 132C160 190 186 206 243 206C300 206 326 190 326 132Z" fill="#e39a4c"/><path d="M262 206C304 204 326 188 326 132H290C290 176 282 196 262 206Z" fill="#a65a1e"/><path d="M172 150C174 172 180 184 190 190" fill="none" stroke="#f9d29c" stroke-width="5" stroke-linecap="round"/><ellipse cx="243" cy="132" rx="87" ry="15" fill="#c4752e"/><ellipse cx="243" cy="133" rx="77" ry="10.500" fill="#4fb0ba"/><path d="M196 132q10-4 20 0t20 0M252 136q8-3 16 0t16 0" fill="none" stroke="#bfe9e8" stroke-width="2.500" stroke-linecap="round"/>
+<ellipse cx="243" cy="250" rx="104" ry="9" fill="#4d2512"/>${[[188,250,1.250],[298,250,1.250],[224,254,1.400],[262,254,1.400]].map(a=>ox(...a)).join('')}
+${man(74,292,1.120,{robe:'#7a8f94',dark:'#566a70',beard:1,hair:'#4a2a20',arms:[['M-14-50C-24-42-20-32-12-28',-10,-28],['M14-50C28-50 36-58 42-66',43,-68]],hold:'<path d="M-12-54H12L15-6H-15Z" fill="#8a4a24"/><path d="M4-54h8l3 48H6z" fill="#653214"/><path d="M36-58L52-82" stroke="#5d331b" stroke-width="5" stroke-linecap="round"/><path d="M42-92l22 14-7 10-22-14z" fill="#b9c6c9"/>'})}
+<g transform="translate(362 290)"><path d="M-26-34C-26-14-14-10 0-10C14-10 26-14 26-34Z" fill="#e39a4c"/><path d="M8-11C20-13 26-18 26-34H14C14-22 12-16 8-11Z" fill="#a65a1e"/><ellipse cy="-34" rx="26" ry="6" fill="#4fb0ba" stroke="#c4752e" stroke-width="3"/><path d="M-20-10h40v8h-40z" fill="#c4752e"/><circle cx="-14" cy="2" r="6" fill="#a65a1e"/><circle cx="14" cy="2" r="6" fill="#a65a1e"/></g>`};
+/* ---------- content ----------
+   text = what the Bible says in simple words, verse = an exact quote, view = later interpretation (not in the verse), exam = a sentence for the exam.
+   A quiz item has several forms; in each form the first option is the right one: [option, explanation]. back:[station, item] repeats an earlier station. */
+const YK='<span class="y">';
+const bars=(l)=>`<ul class="bars">${l.map(([n,v,w])=>`<li><span>${n}</span><b>${v}</b><i style="width:${w}%"></i></li>`).join('')}</ul>`;
+const years=(n,c)=>`<i class="yrs ${c}">${'<i></i>'.repeat(n)}</i>`;
+const list=l=>`<ul class="got">${l.map(([p,b,s])=>`<li>${pic(p)}<b>${b}</b><span>${s}</span></li>`).join('')}</ul>`;
+const STATIONS=[
+{id:1,name:'החלום בגבעון',ch:'פרק ג׳',h:'לילה אחד, בקשה אחת',sum:'לב שומע. ביקש חכמה, קיבל גם עושר וכבוד',ic:HEART,
+ story:['שלמה רק התחיל למלוך. הוא עולה לגבעון ומקריב שם קורבנות.','בלילה ה׳ נראה אליו בחלום ואומר: <q>שְׁאַל מָה אֶתֶּן־לָךְ</q> <span class="ref">(ג׳, ה)</span>.','שלמה יכול לבקש הכול. הוא מבקש דבר אחד: לב שומע.'],
  cards:{
   heart:{t:'לב שומע',s:'מה שלמה ביקש',ic:HEART,text:'לב שומע הוא לב שמקשיב ומבין. שלמה צריך אותו כדי לשפוט את העם, ולהבחין בין טוב לרע.',
    verse:'וְנָתַתָּ לְעַבְדְּךָ לֵב שֹׁמֵעַ לִשְׁפֹּט אֶת־עַמְּךָ לְהָבִין בֵּין־טוֹב לְרָע',ref:'ג׳, ט',
    exam:'שלמה ביקש ״לב שומע״: חכמה ותבונה, כדי לשפוט את העם בצדק ולהבחין בין טוב לרע.'},
   gift:{t:'ביקש וקיבל',s:'ומה ה׳ הוסיף',ic:COINS,text:'שלמה ביקש דבר אחד. ה׳ נתן לו אותו, והוסיף גם מה שלא ביקש.',
-   more:`<ul class="got"><li>${pic(HEART)}<b>לב שומע</b><span>ביקש. <span class="y">קיבל לב חכם ונבון</span></span></li><li>${pic(COINS)}<b>עושר וכבוד</b><span>לא ביקש. <span class="y">קיבל במתנה</span></span></li><li>${pic(GLASS)}<b>חיים ארוכים</b><span>לא ביקש. יקבל אם ילך בדרכי ה׳</span></li><li>${pic(SWORD)}<b>ניצחון על אויבים</b><span>לא ביקש</span></li></ul>`,
+   more:list([[HEART,'לב שומע','ביקש. '+YK+'קיבל לב חכם ונבון</span>'],[COINS,'עושר וכבוד','לא ביקש. '+YK+'קיבל במתנה</span>'],[GLASS,'חיים ארוכים','לא ביקש. יקבל אם ילך בדרכי ה׳'],[SWORD,'ניצחון על אויבים','לא ביקש']]),
+   say:'הוא ביקש לב שומע, וקיבל לב חכם ונבון. הוא לא ביקש עושר וכבוד, וקיבל אותם במתנה. חיים ארוכים יקבל, אם ילך בדרכי ה׳.',
    verse:'וְגַם אֲשֶׁר לֹא־שָׁאַלְתָּ נָתַתִּי לָךְ גַּם־עֹשֶׁר גַּם־כָּבוֹד',ref:'ג׳, יג',
    exam:'ה׳ נתן לשלמה חכמה שאין כמוה, והוסיף לו עושר וכבוד שלא ביקש.'},
   humble:{t:'נער קטן',s:'מה הבקשה מלמדת עליו',ic:CROWN,text:'שלמה כבר מלך, אבל הוא אומר לה׳ שהוא עוד לא יודע איך להנהיג.',
    verse:'וְאָנֹכִי נַעַר קָטֹן לֹא אֵדַע צֵאת וָבֹא',ref:'ג׳, ז',
    view:'הבקשה מראה ענווה ובגרות. שלמה מבין מה חסר לו, ומבקש משהו שיעזור לעם.',
    exam:'שלמה הראה ענווה ובגרות: הוא ביקש חכמה, ולא עושר, אריכות ימים או ניצחון על אויבים.'}},
- /* each question has several forms; the first option is the right one. [option, explanation] */
  quiz:[
   {card:'heart',forms:[
    {q:'מה שלמה ביקש בחלום?',o:[['לב שומע','הוא ביקש לב שמבין, כדי לשפוט את העם.'],['עושר וכבוד','את אלה הוא קיבל, אבל לא ביקש.'],['ניצחון על אויבים','ה׳ אומר במפורש ששלמה לא ביקש את זה.']]},
@@ -170,68 +280,390 @@ const STATIONS=[{id:1,name:'החלום בגבעון',
   {card:'gift',forms:[
    {q:'מה ה׳ נתן לשלמה, אף שלא ביקש?',o:[['עושר וכבוד','ה׳ הוסיף אותם במתנה, מעל החכמה.'],['לב חכם ונבון','את זה הוא דווקא ביקש, וגם קיבל.'],['ניצחון על אויבים','זה מופיע רק ברשימה של מה ששלמה לא ביקש.']]},
    {q:'נכון או לא נכון? שלמה ביקש עושר, ולכן קיבל עושר.',o:[['לא נכון','הוא קיבל עושר, אבל לא ביקש אותו.'],['נכון','הוא באמת קיבל עושר, אבל כמתנה. הוא ביקש רק לב שומע.']]},
-   {q:'במה ה׳ מתנה תנאי: ״אם תלך בדרכיי״?',o:[['בחיים ארוכים','כך כתוב בפסוק יד: אם ילך בדרכי ה׳, יאריך ימים.'],['בלב החכם','את הלב החכם ה׳ נותן מיד, בפסוק יב.']]}]},
+   {q:'על מה ה׳ אומר: אם תלך בדרכיי?',o:[['על חיים ארוכים','כך כתוב בפסוק יד: אם ילך בדרכי ה׳, יאריך ימים.'],['על הלב החכם','את הלב החכם ה׳ נותן מיד, בפסוק יב.']]}]},
   {card:'humble',forms:[
    {q:'איזו תכונה הבקשה של שלמה מראה?',o:[['ענווה ובגרות','הוא מודה שחסר לו ידע, ומבקש חכמה.'],['אהבת כסף','הוא לא ביקש עושר בכלל.'],['פחד מאויבים','הוא לא ביקש ניצחון על אויבים.']]},
-   {q:'שלמה אומר על עצמו <q>נַעַר קָטֹן</q>. למה הוא מתכוון?',o:[['הוא עוד לא יודע איך להנהיג','זה ההמשך של הפסוק: <q>לֹא אֵדַע צֵאת וָבֹא</q>.'],['הוא לא רוצה להיות מלך','הוא רוצה להיות מלך טוב, ולכן מבקש עזרה.'],['הוא רוצה לחזור הביתה','הוא מדבר על הנהגת העם, לא על הבית.']]}]}]}];
-const S=STATIONS[0];
+   {q:'שלמה אומר על עצמו <q>נַעַר קָטֹן</q>. למה הוא מתכוון?',o:[['הוא עוד לא יודע איך להנהיג','זה ההמשך של הפסוק: <q>לֹא אֵדַע צֵאת וָבֹא</q>.'],['הוא לא רוצה להיות מלך','הוא רוצה להיות מלך טוב, ולכן מבקש עזרה.'],['הוא רוצה לחזור הביתה','הוא מדבר על הנהגת העם, לא על הבית.']]}]}]},
+
+{id:2,name:'משפט שלמה',ch:'פרק ג׳',h:'שתי נשים, תינוק אחד',sum:'שתי הנשים והחרב. חכמת אלוהים בקרבו',ic:SWORD,sky:'#4a1626,#7d2a35 60%,#94403f',alt:'אולם המלך. שלמה על הכיסא, שתי נשים לפניו, תינוק בסל וחרב.',
+ story:['שתי נשים באות אל שלמה. הן גרות באותו בית, ולכל אחת נולד בן. תינוק אחד מת בלילה.','כל אחת אומרת: הילד החי שלי. אין עדים.','שלמה מבקש חרב, ומצווה לחתוך את הילד החי לשניים.'],
+ cards:{
+  sword:{t:'המבחן של החרב',s:'איך מגלים מי האם',ic:SWORD,text:'שלמה מציע לחצות את הילד. התגובות של הנשים מגלות את האמת.',
+   more:list([[HEART,'האם האמיתית','מוותרת, כדי שהילד יחיה'],[SWORD,'האישה השנייה','מסכימה לחתוך']]),
+   say:'האם האמיתית מוותרת, כדי שהילד יחיה. האישה השנייה מסכימה לחתוך.',
+   verse:'תְּנוּ־לָהּ אֶת־הַיָּלוּד הַחַי וְהָמֵת אַל־תְּמִיתֻהוּ',ref:'ג׳, כו',
+   exam:'האם האמיתית הייתה מוכנה לוותר על בנה, ובלבד שיחיה. כך שלמה ידע שהיא האם.'},
+  wisdom:{t:'חכמת אלוהים',s:'מה העם הבין',ic:CROWN,text:'כל ישראל שומעים על המשפט. הם רואים שהחכמה של המלך באה מאלוהים.',
+   verse:'כִּי־חָכְמַת אֱלֹהִים בְּקִרְבּוֹ לַעֲשׂוֹת מִשְׁפָּט',ref:'ג׳, כח',
+   view:'המשפט הוא ההוכחה: שלמה באמת קיבל את הלב השומע שביקש בחלום.',
+   exam:'משפט שלמה מוכיח את חכמתו: העם ראה שחכמת אלוהים בקרבו.'}},
+ quiz:[
+  {card:'sword',forms:[
+   {q:'איך שלמה גילה מי האם האמיתית?',o:[['לפי התגובה שלה לחרב','היא ויתרה על הילד כדי להציל אותו.'],['לפי עדים שראו','לא היו עדים. הנשים היו לבד בבית.'],['לפי מראה התינוק','שלמה לא בדק את התינוק. הוא בדק את הנשים.']]},
+   {q:'מי אמרה: <q>תְּנוּ־לָהּ אֶת־הַיָּלוּד הַחַי וְהָמֵת אַל־תְּמִיתֻהוּ</q>?',o:[['האם האמיתית','היא מעדיפה לוותר, ובלבד שהילד יחיה.'],['האישה השנייה','האישה השנייה הסכימה לחתוך את הילד.']]},
+   {q:'למה היה קשה לשפוט בין הנשים?',o:[['לא היו עדים','הן היו לבד בבית, וכל אחת סיפרה סיפור אחר.'],['הן סירבו לדבר','שתיהן דיברו לפני המלך.'],['שלמה לא היה שם','שלמה הוא זה ששפט אותן.']]}]},
+  {card:'wisdom',forms:[
+   {q:'מה העם הבין אחרי המשפט?',o:[['שחכמת אלוהים בקרבו של שלמה','כך כתוב בפסוק כח.'],['ששלמה מלך עשיר','העושר לא קשור למשפט הזה.'],['ששלמה מלך אכזרי','החרב הייתה מבחן. הילד לא נפגע.']]},
+   {q:'השלימו את הפסוק: <q>כִּי־… בְּקִרְבּוֹ לַעֲשׂוֹת מִשְׁפָּט</q>',o:[['<q>חָכְמַת אֱלֹהִים</q>','זה הביטוי מפסוק כח.'],['<q>לֵב שֹׁמֵעַ</q>','זה הביטוי מהחלום בגבעון, בפסוק ט.']]}]}]},
+
+{id:3,name:'הממלכה המשגשגת',ch:'פרקים ד׳–ה׳',h:'שלום ושפע',sum:'12 ניצבים, גפן ותאנה, משלים ושירים',flag:'סוסים רבים',ic:'<path d="M24 43V24" stroke="#7a5233" stroke-width="5"/><path d="M24 30C8 32 4 18 13 13 14 3 34 3 35 13 44 18 40 32 24 30z" fill="#4aa35c"/><circle cx="17" cy="19" r="3.500" fill="#b56ab8"/><circle cx="29" cy="15" r="3.500" fill="#b56ab8"/><circle cx="29" cy="25" r="3.500" fill="#b56ab8"/>',sky:'#135a76,#2a8ba0 45%,#a9dcd0',alt:'יום יפה. אנשים ליד עץ תאנה וסוכת גפן, שלמה עם ציפור, ומרכבה עם סוסים על הגבעה.',
+ story:['ההבטחה מהחלום מתגשמת. שלמה מושל מנהר פרת ועד גבול מצרים.','הממלכות השכנות מביאות לו מנחות. יש שלום מסביב.','העם חי בביטחון, איש תחת גפנו ותחת תאנתו.'],
+ cards:{
+  governors:{t:'12 ניצבים',s:'מי מאכיל את הארמון',ic:'<path d="M6 40V20l9-7 9 7v20z" fill="#f3e2c2"/><path d="M24 40V14l9-7 9 7v26z" fill="#e9835f"/><path d="M11 40V28h7v12zM29 40V24h8v16z" fill="#7a3319"/>',text:'שלמה מינה 12 ניצבים, שהם מושלים. כל אחד דואג לאוכל של בית המלך חודש אחד בשנה.',
+   verse:'וְלִשְׁלֹמֹה שְׁנֵים־עָשָׂר נִצָּבִים עַל־כָּל־יִשְׂרָאֵל',ref:'ד׳, ז',
+   exam:'12 הניצבים כלכלו את בית המלך, כל אחד חודש בשנה. כמויות האוכל מראות עושר עצום.'},
+  vine:{t:'גפן ותאנה',s:'ביטוי לשלום ולביטחון',ic:'<path d="M24 8V4M10 12h28" stroke="#8f6340" stroke-width="4" stroke-linecap="round"/><path d="M12 12c4-8 20-8 24 0-6 5-18 5-24 0z" fill="#4aa35c"/><g fill="#a35bb0"><circle cx="17" cy="21" r="5"/><circle cx="27" cy="21" r="5"/><circle cx="22" cy="29" r="5"/><circle cx="32" cy="28" r="5"/><circle cx="27" cy="37" r="5"/></g>',text:'כל אחד יושב בשקט ליד העצים שלו. אין מלחמה, ויש אוכל.',
+   verse:'אִישׁ תַּחַת גַּפְנוֹ וְתַחַת תְּאֵנָתוֹ',ref:'ה׳, ה',
+   exam:'״איש תחת גפנו ותחת תאנתו״ הוא ביטוי למצב של שלום, ביטחון ורווחה כלכלית.'},
+  songs:{t:'משלים, שירים וטבע',s:'פשט מול מדרש',ic:'<path d="M9 8h26c5 0 5 7 0 7v25H13c-6 0-6-7 0-7V15c-7 0-8-7-4-7z" fill="#fff0d2"/><path d="M18 21h12M18 27h12M18 33h8" stroke="#a85a35" stroke-width="2.500" stroke-linecap="round"/>',text:'שלמה חיבר 3,000 משלים ו־1,005 שירים. הוא גם דיבר על עצים, בהמות, עופות, רמשים ודגים.',
+   verse:'וַיְדַבֵּר שְׁלֹשֶׁת אֲלָפִים מָשָׁל וַיְהִי שִׁירוֹ חֲמִשָּׁה וָאָלֶף',ref:'ה׳, יב',
+   more:`<div class="two"><div><b>פשט</b>שלמה דיבר <strong>על</strong> בעלי החיים. הוא חקר את הטבע ולימד עליו.</div><div><b>מדרש</b>שלמה דיבר <strong>עם</strong> בעלי החיים. הוא הבין את השפה שלהם.</div></div>`,
+   say:'לפי הפשט, שלמה דיבר על בעלי החיים: הוא חקר את הטבע ולימד עליו. לפי המדרש, שלמה דיבר עם בעלי החיים, והבין את השפה שלהם.',
+   exam:'לפי הפשט שלמה דיבר על החי והצומח, כמו חוקר טבע. לפי המדרש הוא דיבר איתם ממש.'},
+  horses:{t:'סוסים רבים',s:'נורה אדומה ראשונה',flag:1,text:'לשלמה יש 40,000 אורוות סוסים ו־12,000 פרשים. אבל בחוק המלך בספר דברים כתוב שאסור למלך להרבות סוסים.',
+   verse:'רַק לֹא־יַרְבֶּה־לּוֹ סוּסִים וְלֹא־יָשִׁיב אֶת־הָעָם מִצְרַיְמָה',ref:'דברים י״ז, טז',
+   view:'החשש: המלך יחזיר את העם למצרים, מקור הסוסים, או יתגאה בכוח הצבאי שלו.',
+   exam:'ריבוי הסוסים של שלמה מנוגד לחוק המלך בדברים י״ז, האוסר על המלך להרבות לו סוסים.'}},
+ quiz:[
+  {card:'horses',forms:[
+   {q:'למה הסוסים הרבים של שלמה הם נורה אדומה?',o:[['חוק המלך אוסר להרבות סוסים','כך כתוב בספר דברים, פרק י״ז.'],['לא היה להם אוכל','הניצבים הביאו לסוסים שעורים ותבן.'],['העם פחד מסוסים','זה לא כתוב.']]},
+   {q:'כמה אורוות סוסים וכמה פרשים היו לשלמה?',o:[['40,000 אורוות ו־12,000 פרשים','אלה המספרים בפרק ה׳, פסוק ו.'],['3,000 אורוות ו־1,005 פרשים','אלה המספרים של המשלים והשירים.'],['12 אורוות ו־40 פרשים','12 הוא מספר הניצבים.']]}]},
+  {card:'songs',forms:[
+   {q:'לפי הפשט, מה שלמה עשה עם בעלי החיים?',o:[['דיבר עליהם','הוא חקר את הטבע ולימד עליו.'],['דיבר איתם','זה המדרש, לא הפשט.'],['גידל אותם בארמון','זה לא מה שהפסוק מספר.']]},
+   {q:'מי מספר ששלמה הבין את שפת החיות?',o:[['המדרש','המדרש הוא סיפור מאוחר, שמוסיף על הכתוב.'],['הפשט','לפי הפשט, שלמה רק דיבר עליהן.']]},
+   {q:'כמה משלים וכמה שירים חיבר שלמה?',o:[['3,000 משלים ו־1,005 שירים','כך כתוב בפרק ה׳, פסוק יב.'],['1,005 משלים ו־3,000 שירים','זה הפוך. יותר משלים, פחות שירים.']]}]},
+  {back:[1,0]}]},
+
+{id:4,name:'הברית עם חירם',ch:'פרק ה׳',h:'עצים תמורת אוכל',sum:'ארזים וברושים תמורת חיטים ושמן',ic:'<path d="M24 6v24" stroke="#7a4d2a" stroke-width="4"/><path d="M26 7c12 3 14 14 10 21H26zM22 12v16H10c1-7 5-12 12-16z" fill="#fff0dc"/><path d="M4 32h40c-3 8-8 10-14 10H16C10 42 6 39 4 32z" fill="#c97b4a"/>',sky:'#173f63,#2f7190 42%,#f3b27a 72%',alt:'חוף הים. ספינה גוררת רפסודה של בולי ארז מהלבנון, ושלמה מחכה עם שק חיטה וכד שמן.',
+ story:['שלמה רוצה לבנות בית לה׳. הוא צריך עצים טובים.','הוא פונה לחירם מלך צור, שהיה אוהב של דוד אביו.','חירם שמח מאוד. השניים עושים עסקה, וכורתים ברית.'],
+ cards:{
+  deal:{t:'העסקה',s:'מי נותן מה',ic:'<path d="M6 18h28l-7-8M42 30H14l7 8" fill="none" stroke="#f5b52e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',text:'חירם שולח עצי ארז וברוש מהלבנון. העצים שטים בים, קשורים כרפסודות. שלמה שולח בתמורה חיטים ושמן.',
+   more:`<div class="two"><div><b>חירם נותן</b>עצי ארז ועצי ברוש</div><div><b>שלמה נותן</b>חיטים ושמן</div></div>`,
+   verse:'עֲצֵי אֲרָזִים וַעֲצֵי בְרוֹשִׁים כָּל־חֶפְצוֹ',ref:'ה׳, כד',
+   exam:'חירם מלך צור סיפק לשלמה עצי ארז וברוש, ושלמה סיפק לו חיטים ושמן.'},
+  pact:{t:'שלום וברית',s:'קשר בין שני מלכים',ic:'<path d="M9 8h30v32H9z" fill="#fff0d2"/><path d="M15 16h18M15 22h18" stroke="#a85a35" stroke-width="2.500" stroke-linecap="round"/><circle cx="24" cy="33" r="6" fill="#d4472f"/>',text:'חירם היה אוהב של דוד. שלמה ממשיך את הקשר הטוב, ושני המלכים כורתים ברית.',
+   verse:'וַיְהִי שָׁלֹם בֵּין חִירָם וּבֵין שְׁלֹמֹה וַיִּכְרְתוּ בְרִית שְׁנֵיהֶם',ref:'ה׳, כו',
+   exam:'שלמה המשיך את הקשר של דוד אביו עם חירם מלך צור, וכרת איתו ברית.'},
+  david:{t:'למה לא דוד?',s:'מי יבנה את המקדש',ic:CROWN,text:'דוד רצה לבנות את המקדש, אבל היה עסוק במלחמות. ה׳ אמר שבנו יבנה. עכשיו יש שלום, ושלמה בונה.',
+   verse:'הוּא־יִבְנֶה הַבַּיִת לִשְׁמִי',ref:'ה׳, יט',
+   exam:'דוד לא בנה את המקדש בגלל המלחמות. ה׳ קבע שבנו שלמה יבנה אותו, בזמן שלום.'}},
+ quiz:[
+  {card:'deal',forms:[
+   {q:'מה שלמה קיבל מחירם מלך צור?',o:[['עצי ארז וברוש','הם באו מהלבנון, ושטו בים כרפסודות.'],['חיטים ושמן','את אלה שלמה נתן לחירם.'],['סוסים ומרכבות','הסוסים לא קשורים לעסקה הזאת.']]},
+   {q:'מה שלמה נתן לחירם בתמורה?',o:[['חיטים ושמן','תוצרת חקלאית מארץ ישראל.'],['עצי ארז','את אלה חירם נתן לשלמה.'],['כלי נחושת','כלי הנחושת נעשו בשביל המקדש.']]},
+   {q:'איך העצים הגיעו מהלבנון?',o:[['בים, כרפסודות','חירם הבטיח לשלוח אותם כך, בפסוק כג.'],['על סוסים','בפסוק כתוב שהם הגיעו דרך הים.']]}]},
+  {card:'david',forms:[
+   {q:'למה דוד לא בנה את המקדש?',o:[['הוא היה עסוק במלחמות','כך שלמה מסביר לחירם, בפסוק יז.'],['לא היו לו עצים','זאת לא הסיבה שכתובה.'],['הוא לא רצה','דוד דווקא רצה לבנות.']]},
+   {q:'מתי שלמה יכול לבנות את המקדש?',o:[['כשיש שלום מסביב','שלמה אומר שה׳ הניח לו מסביב, ואין אויב.'],['באמצע מלחמה','המלחמות היו בימי דוד.']]}]},
+  {back:[2,0]}]},
+
+{id:5,name:'אנשי העבודה',ch:'פרק ה׳',h:'מי עושה את העבודה?',sum:'מס עובד, סבלים וחוצבים, הגבלים',flag:'עבודת כפייה',ic:'<path d="M8 40L28 18l5 5-20 22z" fill="#a96d3f"/><path d="M20 12L30 4l14 14-9 9z" fill="#b9c6c9"/><path d="M30 4l14 14-5 5-14-14z" fill="#dfe8ea"/>',sky:'#7a3319,#b9602f 48%,#f3b56f',alt:'מחצבה. סבלים נושאים אבנים, חוצב מכה בסלע, ומפקח עומד מעל עם מקל.',
+ story:['כדי לבנות צריך המון עובדים. שלמה מגייס אנשים מכל ישראל.','חלק כורתים עצים בלבנון. אחרים חוצבים אבנים בהר, או סוחבים.','מעל כולם עומדים מפקחים.'],
+ cards:{
+  levy:{t:'מס עובד',s:'30,000 איש בתורנות',ic:'<circle cx="24" cy="24" r="17" fill="none" stroke="#f5b52e" stroke-width="5" stroke-dasharray="30 6"/><circle cx="24" cy="24" r="6" fill="#e9835f"/>',text:'המס כאן הוא לא כסף. זה גיוס חובה לעבודה, בלי תשלום. גייסו 30,000 איש, 10,000 בכל חודש.',
+   more:`<ul class="turn"><li class="w"><b>חודש 1</b>בלבנון</li><li><b>חודש 2</b>בבית</li><li><b>חודש 3</b>בבית</li></ul>`,
+   say:'כל קבוצה עובדת חודש אחד בלבנון, ואז חודשיים בבית.',
+   verse:'וַיְהִי הַמַּס שְׁלֹשִׁים אֶלֶף אִישׁ',ref:'ה׳, כז',
+   exam:'מס עובד הוא גיוס חובה לעבודות המלך. 30,000 איש עבדו בתורנות: חודש בלבנון וחודשיים בבית.'},
+  porters:{t:'סבלים וחוצבים',s:'העובדים בהר',ic:'<path d="M5 26h22v16H5z" fill="#f4e3c3"/><path d="M18 26h9v16h-9z" fill="#cfb083"/><path d="M22 8h20v14H22z" fill="#f4e3c3"/><path d="M34 8h8v14h-8z" fill="#cfb083"/><path d="M31 28h13v14H31z" fill="#e6cfa6"/>',text:'70,000 סבלים סחבו. 80,000 חוצבים חצבו אבנים בהר.',
+   more:bars([['חוצבים','80,000',100],['סבלים','70,000',87.5],['מגויסי המס','30,000',37.5],['מפקחים','3,300',4.1]]),
+   verse:'שִׁבְעִים אֶלֶף נֹשֵׂא סַבָּל וּשְׁמֹנִים אֶלֶף חֹצֵב בָּהָר',ref:'ה׳, כט',
+   exam:'לשלמה היו 70,000 נושאי סבל ו־80,000 חוצבי אבנים בהר.'},
+  gebal:{t:'הגבלים',s:'המומחים',ic:'<path d="M10 40l22-24 5 5-22 23z" fill="#a96d3f"/><path d="M30 6l12 12-6 5L25 12z" fill="#dfe8ea"/><path d="M4 14l8 8M8 10l8 8" stroke="#f5b52e" stroke-width="4" stroke-linecap="round"/>',text:'הגבלים הם אנשי העיר גבל, עיר פיניקית. הם הכינו עצים ואבנים יחד עם הבונים של שלמה ושל חירם.',
+   verse:'וַיִּפְסְלוּ בֹּנֵי שְׁלֹמֹה וּבֹנֵי חִירוֹם וְהַגִּבְלִים',ref:'ה׳, לב',
+   exam:'הגבלים הם תושבי העיר הפיניקית גבל, אומנים מומחים בסיתות אבנים ובעיבוד עצים.'},
+  forced:{t:'עבודת כפייה',s:'נורה אדומה שנייה',flag:1,text:'3,300 מפקחים שולטים בעובדים. הפסוק קורא להם הרודים בעם.',
+   verse:'הָרֹדִים בָּעָם הָעֹשִׂים בַּמְּלָאכָה',ref:'ה׳, ל',
+   view:'המילה מס והמפקחים הרבים מראים שזאת כפייה, לא התנדבות. בהמשך זה יגרום למרמור בעם.',
+   exam:'״הרודים בעם״ הם 3,300 המפקחים. הם מראים שהעבודה הייתה בכפייה, ולכן זאת נורה אדומה.'}},
+ quiz:[
+  {card:'levy',forms:[
+   {q:'מה זה מס עובד?',o:[['גיוס חובה לעבודה','האנשים שילמו בעבודה, לא בכסף.'],['כסף שמשלמים למלך','כאן המס הוא עבודה, לא כסף.'],['מתנה לחירם','לחירם נתנו חיטים ושמן.']]},
+   {q:'איך עבדה התורנות של אנשי המס?',o:[['חודש בלבנון, חודשיים בבית','כך כתוב בפרק ה׳, פסוק כח.'],['חודשיים בלבנון, חודש בבית','זה הפוך. רוב הזמן הם היו בבית.'],['שנה שלמה בלבנון','הם התחלפו בכל חודש.']]}]},
+  {card:'forced',forms:[
+   {q:'מי הם הרודים בעם?',o:[['המפקחים על העובדים','היו 3,300 כאלה.'],['אומנים מהעיר גבל','אלה הגבלים.'],['חוצבי האבנים','החוצבים הם העובדים. הרודים עומדים מעליהם.']]},
+   {q:'למה גיוס העובדים הוא נורה אדומה?',o:[['העבודה הייתה בכפייה','זה יגרום בהמשך למרמור בעם.'],['היו מעט מדי עובדים','היו המון עובדים.'],['העובדים היו רק מצור','שלמה גייס אנשים מכל ישראל.']]}]},
+  {back:[3,0]}]},
+
+{id:6,name:'בניית המקדש',ch:'פרק ו׳',dur:'מתחיל בשנה הרביעית למלכותו, נמשך 7 שנים',h:'בונים בשקט',sum:'שנה רביעית, 7 שנים, בלי כלי ברזל',ic:'<path d="M10 42V14h28v28z" fill="#f3e2c2"/><path d="M29 14h9v28h-9z" fill="#cdb288"/><path d="M8 8h9v7H8zM20 8h9v7h-9zM31 8h9v7h-9z" fill="#fff0d2"/><path d="M19 42V27c0-6 10-6 10 0v15z" fill="#8a4a24"/>',sky:'#23406b,#6a6794 48%,#f0a88a 78%',alt:'המקדש נבנה בזריחה. פועלים מניחים אבן מוכנה, יונה ישנה על אבן, ושלמה מסמן שקט.',
+ story:['בשנה הרביעית למלכותו שלמה מתחיל לבנות את המקדש. הבנייה נמשכת 7 שנים.','האבנים מגיעות מוכנות מהמחצבה. באתר לא שומעים פטיש, גרזן או כלי ברזל.'],
+ plan:{h:'נכנסים למקדש',note:'לחצו על חלק בתוכנית. נכנסים מלמעלה, מהאולם.',parts:['ulam','heichal','dvir','keruvim']},
+ cards:{
+  silent:{t:'בלי כלי ברזל',s:'אבן שלמה',ic:'<path d="M6 18h14l12-9v30L20 30H6z" fill="#fff0d2"/><path d="M37 18l8 12M45 18l-8 12" stroke="#ff8a70" stroke-width="4" stroke-linecap="round"/>',text:'סיתתו את האבנים מראש, במחצבה. לכן במקום המקדש היה שקט.',
+   verse:'כָּל־כְּלִי בַרְזֶל לֹא־נִשְׁמַע בַּבַּיִת בְּהִבָּנֹתוֹ',ref:'ו׳, ז',
+   view:'ברזל מסמל חרב ומלחמה. המקדש מסמל שלום וחיים. לכן מרחיקים ממנו את הברזל.',
+   exam:'האבנים סותתו מחוץ לאתר, כדי לשמור על קדושת המקדש ולהרחיק ממנו ברזל, שמסמל מלחמה.'},
+  gold:{t:'ארז וזהב',s:'איך המקדש נראה מבפנים',ic:'<path d="M8 34l6-14h12l6 14z" fill="#f5b52e"/><path d="M22 20h4l6 14h-7z" fill="#cf8c17"/><path d="M20 20l5-11h10l5 11z" fill="#ffd36b"/><path d="M6 40h36" stroke="#c97b4a" stroke-width="5" stroke-linecap="round"/>',text:'הקירות מצופים בעץ ארז ובזהב.',
+   verse:'וְאֶת־כָּל־הַבַּיִת צִפָּה זָהָב',ref:'ו׳, כב',
+   exam:'קירות המקדש היו מצופים בעץ ארז ובזהב טהור, ובדביר הוצבו שני כרובים מעץ זית מצופים זהב.'}},
+ quiz:[
+  {card:'silent',forms:[
+   {q:'למה לא שמעו כלי ברזל באתר המקדש?',o:[['האבנים הגיעו מוכנות מהמחצבה','סיתתו אותן מראש, במקום אחר.'],['בנו רק בלילה','זה לא כתוב.'],['לא היו פועלים','היו הרבה מאוד פועלים.']]},
+   {q:'לפי הפירוש, מה הברזל מסמל?',o:[['חרב ומלחמה','לכן מרחיקים אותו מהמקדש, שמסמל שלום.'],['עושר','העושר מופיע בזהב, לא בברזל.'],['חכמה','החכמה היא הלב השומע.']]}]},
+  {plan:1,forms:[
+   {q:'איפה עמדו הכרובים?',o:[['בדביר','הדביר הוא קודש הקודשים, החדר הפנימי.'],['באולם','האולם הוא חדר הכניסה.'],['בהיכל','ההיכל הוא החדר הגדול, לפני הדביר.']]},
+   {q:'מה הסדר, מהכניסה ופנימה?',o:[['אולם, היכל, דביר','נכנסים לאולם, עוברים בהיכל, ומגיעים לדביר.'],['דביר, היכל, אולם','זה הסדר מבפנים החוצה.'],['היכל, אולם, דביר','האולם הוא הראשון, בכניסה.']]},
+   {q:'כמה שנים נבנה המקדש?',o:[['7 שנים','כך כתוב בסוף פרק ו׳.'],['13 שנה','זה הזמן של הארמון, בפרק ז׳.'],['4 שנים','הבנייה התחילה בשנה הרביעית, ונמשכה 7 שנים.']]}]},
+  {back:[4,0]}]},
+
+{id:7,name:'ארמון המלך',ch:'פרק ז׳',dur:'נמשך 13 שנה',h:'בית למלך',sum:'בית יער הלבנון, אולם הכיסא',flag:'13 שנה מול 7',ic:'<path d="M4 42V24h40v18z" fill="#f0c9a0"/><path d="M12 24V12h24v12z" fill="#f7dab6"/><path d="M9 28h4v14H9zM18 28h4v14h-4zM27 28h4v14h-4zM36 28h4v14h-4z" fill="#a85a35"/><path d="M2 21h44v4H2zM10 9h28v4H10z" fill="#ffd36b"/>',sky:'#2f1d4f,#6b3a78 52%,#f0a07c',alt:'ארמון ענק עם עמודים, ולידו המקדש הקטן ממנו. שלמה עומד בחזית.',
+ story:['שלמה בונה גם ארמון לעצמו. הבנייה נמשכת 13 שנה.','בארמון יש בית יער הלבנון, אולם הכיסא, ובית לבת פרעה אשתו.'],
+ years:1,
+ cards:{
+  palace:{t:'מה היה בארמון',s:'שלושה מקומות',ic:'<path d="M4 42V24h40v18z" fill="#f0c9a0"/><path d="M12 24V12h24v12z" fill="#f7dab6"/><path d="M9 28h4v14H9zM18 28h4v14h-4zM27 28h4v14h-4zM36 28h4v14h-4z" fill="#a85a35"/>',text:'בית יער הלבנון נבנה עם עמודי ארז. באולם הכיסא שלמה ישב ושפט. לבת פרעה, אשתו, הוא בנה בית משלה.',
+   verse:'וְאוּלָם הַכִּסֵּא אֲשֶׁר יִשְׁפָּט־שָׁם',ref:'ז׳, ז',
+   exam:'בארמון של שלמה היו בית יער הלבנון, אולם הכיסא, ובית לבת פרעה אשתו.'},
+  double:{t:'כמעט פי שניים',s:'נורה אדומה שלישית',flag:1,text:'את המקדש שלמה בנה 7 שנים. את הבית שלו הוא בנה 13 שנה.',
+   verse:'וְאֶת־בֵּיתוֹ בָּנָה שְׁלֹמֹה שְׁלֹשׁ עֶשְׂרֵה שָׁנָה',ref:'ז׳, א',
+   view:'הזמן הארוך מראה ששלמה השקיע הרבה מאוד בעצמו.',
+   exam:'בניית הארמון נמשכה 13 שנה, כמעט פי שניים מבניית המקדש. זה מעיד על השקעה עצומה בעצמו.'}},
+ quiz:[
+  {card:'double',forms:[
+   {q:'כמה שנים נבנה הארמון?',o:[['13 שנה','כך כתוב בפרק ז׳, פסוק א.'],['7 שנים','זה הזמן של המקדש.'],['12 שנה','12 הוא מספר הניצבים.']]},
+   {q:'מה הנורה האדומה בבניית הארמון?',o:[['הארמון נבנה כמעט פי שניים זמן מהמקדש','13 שנה לארמון, 7 שנים למקדש.'],['הארמון לא הסתיים','הוא הסתיים אחרי 13 שנה.'],['הארמון נבנה לפני המקדש','בסיפור, המקדש בא קודם.']]}]},
+  {card:'palace',forms:[
+   {q:'מה שלמה עשה באולם הכיסא?',o:[['ישב ושפט','לכן הוא נקרא גם אולם המשפט.'],['הקריב קורבנות','קורבנות מקריבים במקדש.'],['שמר סוסים','לסוסים היו אורוות.']]},
+   {q:'למי שלמה בנה בית מיוחד בארמון?',o:[['לבת פרעה אשתו','כך כתוב בפרק ז׳, פסוק ח.'],['לחירם מלך צור','חירם היה מלך בצור.'],['לניצבים','הניצבים היו בכל ישראל.']]}]},
+  {back:[5,0]}]},
+
+{id:8,name:'כלי המקדש',ch:'פרק ז׳',h:'האומן מצור',sum:'חירם האומן, יכין ובועז, הים, הכיורים',ic:'<path d="M6 16c0 18 10 22 18 22s18-4 18-22z" fill="#e39a4c"/><path d="M28 38c8-1 14-6 14-22h-8c0 12-2 18-6 22z" fill="#a65a1e"/><ellipse cx="24" cy="16" rx="18" ry="5" fill="#4fb0ba" stroke="#c4752e" stroke-width="2.500"/><path d="M14 38h20v5H14z" fill="#c4752e"/>',sky:'#2a1510,#54271a 58%,#8a431f',alt:'בית מלאכה. חירם האומן ליד כבשן, שני עמודי נחושת, וים הנחושת על גבי שוורים.',
+ story:['שלמה מביא מצור אומן נחושת. גם לו קוראים חירם, אבל הוא לא המלך.','חירם האומן יוצק מנחושת את כלי המקדש: שני עמודים, ים ועשרה כיורים.'],
+ cards:{
+  two:{t:'שני אנשים בשם חירם',s:'לא להתבלבל',ic:'<circle cx="15" cy="17" r="8" fill="#d6946a"/><circle cx="33" cy="17" r="8" fill="#d6946a"/><path d="M4 42c0-20 22-20 22 0z" fill="#2b7f86"/><path d="M22 42c0-20 22-20 22 0z" fill="#8a4a24"/><path d="M8 11L7 3l5 4 3-5 3 5 5-4-1 8z" fill="#f5b52e"/>',text:'חירם המלך שלח עצים. חירם האומן עשה את כלי הנחושת. אימו אלמנה ממטה נפתלי, ואביו מצור.',
+   more:`<div class="two"><div><b>חירם המלך</b>מלך צור. נתן עצי ארז וברוש.</div><div><b>חירם האומן</b>יוצק נחושת. עשה את כלי המקדש.</div></div>`,
+   verse:'בֶּן־אִשָּׁה אַלְמָנָה הוּא מִמַּטֵּה נַפְתָּלִי וְאָבִיו אִישׁ־צֹרִי חֹרֵשׁ נְחֹשֶׁת',ref:'ז׳, יד',
+   exam:'חירם האומן, בן לאם ממטה נפתלי ואב מצור, עשה את כלי הנחושת. הוא לא חירם מלך צור.'},
+  vessels:{t:'כלי הנחושת',s:'שלושה דברים לזכור',ic:'<path d="M10 10h8v32h-8zM30 10h8v32h-8z" fill="#d98a3d"/><path d="M15 10h3v32h-3zM35 10h3v32h-3z" fill="#a65a1e"/><path d="M8 5h12v7H8zM28 5h12v7H28z" fill="#f3b670"/>',text:'יכין ובועז הם שני עמודים בכניסה. הים הוא בריכת נחושת גדולה על 12 שוורים. ועוד עשרה כיורים.',
+   verse:'עֹמֵד עַל־שְׁנֵי עָשָׂר בָּקָר',ref:'ז׳, כה',
+   view:'בפרק ז׳ לא כתוב למה הכלים שימשו. ההסבר בא מדברי הימים ב׳, ד׳, ו: הים לרחצת הכוהנים, והכיורים לשטיפת הקורבנות.',
+   exam:'יכין ובועז הם עמודי הנחושת בכניסה. הים שימש לטהרת הכוהנים, והכיורים לשטיפת הקורבנות.'}},
+ plan:{h:'התוכנית המלאה',note:'הכלים החדשים מסומנים בכתום. לחצו על כל חלק.',parts:['ulam','heichal','dvir','keruvim','pillars','sea','lavers'],read:['pillars','sea','lavers']},
+ quiz:[
+  {card:'two',forms:[
+   {q:'מי עשה את כלי הנחושת למקדש?',o:[['חירם האומן','הוא בא מצור, ואימו ממטה נפתלי.'],['חירם מלך צור','המלך שלח עצים. האומן הוא אדם אחר.'],['הגבלים','הגבלים היו מומחים באבנים ובעצים.']]},
+   {q:'מה ההבדל בין שני האנשים בשם חירם?',o:[['אחד מלך ששלח עצים, אחד אומן נחושת','שניהם קשורים לצור, אבל אלה שני אנשים.'],['אין הבדל, זה אותו אדם','אלה שני אנשים שונים עם אותו שם.']]}]},
+  {card:'vessels',forms:[
+   {q:'מה הם יכין ובועז?',o:[['שני עמודי נחושת בכניסה','הם עמדו באולם המקדש.'],['שני כרובים','הכרובים היו מעץ זית מצופה זהב, בדביר.'],['שני אומנים מצור','אלה שמות של עמודים, לא של אנשים.']]},
+   {q:'על מה עמד הים?',o:[['על 12 שוורים','כך כתוב בפרק ז׳, פסוק כה.'],['על עשרה גלגלים','זה לא מה שכתוב על הים.'],['על יכין ובועז','העמודים עמדו לבד, בכניסה.']]}]},
+  {back:[6,1]}]}];
+
+/* ---------- the floor plan: [name, explanation] ---------- */
+const PLAN={
+ ulam:['אולם','חדר הכניסה של המקדש.'],
+ heichal:['היכל','החדר הגדול והמרכזי.'],
+ dvir:['דביר','החדר הפנימי, קודש הקודשים. שם שמו את ארון הברית.'],
+ keruvim:['כרובים','שני כרובים ענקיים מעץ זית, מצופים זהב. הם עומדים בדביר, והכנפיים שלהם נוגעות זו בזו.'],
+ pillars:['יכין ובועז','שני עמודי נחושת בכניסה לאולם. הימני נקרא יכין, והשמאלי בועז.'],
+ sea:['הים','בריכת נחושת עגולה וענקית, על גבי 12 שוורים.'],
+ lavers:['כיורים','עשרה כיורי נחושת על עגלות: חמישה בכל צד של הבית.']};
+
+/* ---------- final exam. s: station, t: choice / order / open. First option is right; order is given in the right order ---------- */
+const WHO=(a,...b)=>[a,...b];
+const EXAM=[
+ {id:'a1',s:1,k:'מי אמר למי?',q:'<q>שְׁאַל מָה אֶתֶּן־לָךְ</q>',o:WHO('ה׳ לשלמה','שלמה לחירם','דוד לשלמה'),why:'ה׳ אומר את זה לשלמה בחלום בגבעון.'},
+ {id:'a2',s:1,k:'השלימו את הציטוט',q:'<q>לֵב … לִשְׁפֹּט אֶת־עַמְּךָ</q>',o:['<q>שֹׁמֵעַ</q>','<q>חָכָם</q>','<q>טוֹב</q>'],why:'שלמה ביקש לב שומע. לב חכם ונבון הוא מה שה׳ אומר שנתן לו.'},
+ {id:'a3',s:2,k:'מי אמר למי?',q:'<q>תְּנוּ־לָהּ אֶת־הַיָּלוּד הַחַי וְהָמֵת אַל־תְּמִיתֻהוּ</q>',o:WHO('האם האמיתית לשלמה','האישה השנייה לשלמה','שלמה לעבדיו'),why:'האם האמיתית ביקשה מהמלך לוותר על הילד, כדי שיחיה.'},
+ {id:'a4',s:2,k:'השלימו את הציטוט',q:'<q>כִּי־… בְּקִרְבּוֹ לַעֲשׂוֹת מִשְׁפָּט</q>',o:['<q>חָכְמַת אֱלֹהִים</q>','<q>לֵב שֹׁמֵעַ</q>','<q>כָּבוֹד</q>'],why:'אחרי המשפט העם ראה שחכמת אלוהים בקרבו של שלמה.'},
+ {id:'a5',s:3,k:'בחרו תשובה',q:'מה מתאר הביטוי <q>אִישׁ תַּחַת גַּפְנוֹ וְתַחַת תְּאֵנָתוֹ</q>?',o:['שלום, ביטחון ורווחה','עבודה קשה בשדה','מחסור באוכל'],why:'הביטוי מתאר חיים שקטים ובטוחים, שבהם לכל אחד יש מה שהוא צריך.'},
+ {id:'a6',s:3,k:'בחרו תשובה',q:'מה תפקיד 12 הניצבים?',o:['לכלכל את בית המלך, כל אחד חודש','להילחם בצבא של שלמה','לחצוב אבנים בהר'],why:'כל ניצב דאג לאוכל של בית המלך חודש אחד בשנה.'},
+ {id:'a7',s:3,k:'שאלה פתוחה',t:'open',q:'מה ההבדל בין הפשט למדרש, בעניין שלמה ובעלי החיים?',why:'לפי הפשט, שלמה דיבר על בעלי החיים: הוא חקר את הטבע ולימד עליו. לפי המדרש, הוא הבין את שפתם ודיבר איתם ממש.'},
+ {id:'a8',s:4,k:'מי אמר למי?',q:'<q>אֲנִי אֶעֱשֶׂה אֶת־כָּל־חֶפְצְךָ בַּעֲצֵי אֲרָזִים וּבַעֲצֵי בְרוֹשִׁים</q>',o:WHO('חירם מלך צור לשלמה','שלמה לחירם מלך צור','חירם האומן לשלמה'),why:'חירם המלך מבטיח לשלוח לשלמה את העצים.'},
+ {id:'a9',s:4,k:'בחרו תשובה',q:'מה הייתה העסקה בין שלמה לחירם?',o:['עצים תמורת חיטים ושמן','סוסים תמורת זהב','נחושת תמורת אבנים'],why:'חירם נתן עצי ארז וברוש. שלמה נתן חיטים ושמן.'},
+ {id:'a10',s:5,k:'בחרו תשובה',q:'מי הם הגבלים?',o:['אומנים מהעיר הפיניקית גבל','מפקחים על העובדים','שומרי הגבול'],why:'הגבלים היו מומחים בסיתות אבנים ובעיבוד עצים. המפקחים נקראים הרודים בעם.'},
+ {id:'a11',s:5,k:'בחרו תשובה',q:'כמה סבלים וכמה חוצבים היו?',o:['70,000 סבלים ו־80,000 חוצבים','30,000 סבלים ו־3,300 חוצבים','40,000 סבלים ו־12,000 חוצבים'],why:'30,000 הם אנשי המס, 3,300 הם המפקחים, ו־40,000 הוא מספר אורוות הסוסים.'},
+ {id:'a12',s:6,k:'סדרו לפי הסדר',t:'order',q:'מהכניסה למקדש ופנימה',o:['אולם','היכל','דביר'],why:'נכנסים לאולם, עוברים בהיכל, ומגיעים לדביר, קודש הקודשים.'},
+ {id:'a13',s:6,k:'שאלה פתוחה',t:'open',q:'למה בנו את המקדש בלי להשמיע כלי ברזל?',why:'האבנים סותתו מראש במחצבה, ולכן באתר היה שקט. לפי הפירוש, הברזל מסמל חרב ומלחמה, והמקדש מסמל שלום וחיים. לכן הרחיקו אותו מהמקום הקדוש.'},
+ {id:'a14',s:7,k:'בחרו תשובה',q:'כמה זמן נבנה המקדש, וכמה זמן נבנה הארמון?',o:['המקדש 7 שנים, הארמון 13 שנה','המקדש 13 שנה, הארמון 7 שנים','המקדש 4 שנים, הארמון 7 שנים'],why:'הארמון נבנה כמעט פי שניים זמן. זאת הנורה האדומה השלישית.'},
+ {id:'a15',s:8,k:'בחרו תשובה',q:'מה נכון על חירם האומן?',o:['אימו ממטה נפתלי ואביו מצור','הוא מלך צור','הוא שלח לשלמה עצי ארז'],why:'חירם האומן עשה את כלי הנחושת. חירם המלך שלח את העצים.'},
+ {id:'a16',s:8,k:'בחרו תשובה',q:'מה הוא הים במקדש?',o:['בריכת נחושת על 12 שוורים','אגם ליד ירושלים','הדרך שבה הגיעו העצים'],why:'הים היה בריכת נחושת עגולה וענקית. הכוהנים נטהרו בה.'},
+ {id:'a17',s:4,k:'סדרו לפי הסדר',t:'order',q:'מה קרה קודם, לפי סדר הסיפור?',o:['החלום בגבעון','משפט שלמה','הברית עם חירם','בניית המקדש','בניית הארמון'],why:'קודם החלום, אחריו המשפט שמוכיח את החכמה, אחר כך הברית וההכנות, ואז הבנייה.'},
+ {id:'a18',s:5,k:'שאלה פתוחה',t:'open',q:'מה הן שלוש הנורות האדומות במלכות שלמה?',why:'ריבוי סוסים, בניגוד לחוק המלך בספר דברים. עבודת כפייה, עם מס ומפקחים. וארמון שנבנה 13 שנה, כמעט פי שניים מהמקדש.'}];
+const S=k=>STATIONS[k-1],TOTAL=STATIONS.length,calm=matchMedia('(prefers-reduced-motion:reduce)');
 /* ---------- saved progress; without storage it lasts until the page is closed ---------- */
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const KEY='tanakh:'+(get('board-user')||'');
 let data=get(KEY);if(!data||typeof data!=='object'||!data.st)data={st:{}};
-const mine=()=>data.st[S.id]||={i:0,form:0,lit:false};
+const mine=k=>data.st[k]||={i:0,form:0,lit:false};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}};
-/* ---------- cards ---------- */
-const inside=c=>`<div><span class="tag">במילים פשוטות</span>${c.text}</div>${c.more||''}<div><span class="tag">כתוב בתנ״ך</span><p class="verse">״${c.verse}״ <span class="ref">(${c.ref})</span></p></div>${c.view?`<div><span class="tag">פירוש, לא כתוב בפסוק</span>${c.view}</div>`:''}<div class="exam"><span class="tag">משפט למבחן</span>${c.exam}</div>`;
-$('cards').innerHTML=Object.entries(S.cards).map(([k,c])=>`<div class="card"><button aria-expanded="false" aria-controls="c-${k}">${pic(c.ic,'ic')}<strong>${c.t}<small>${c.s}</small></strong><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><div class="in" id="c-${k}" hidden>${inside(c)}</div></div>`).join('');
-$('cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;const open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',open);b.nextElementSibling.hidden=!open};
-/* ---------- checkpoint ---------- */
-const quiz=$('quiz');
 const mix=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- the page ---------- */
+const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M7 4.500v15l12.500-7.500z"/><path class="b" d="M6 5h4.500v14H6zM13.500 5H18v14h-4.500z"/></svg>';
+const head=(t,part)=>`<div class="hd"><h2>${t}</h2><button class="play" data-part="${part}" aria-label="השמעה: ${t}">${PLAY}</button></div>`;
+const ICON={learn:'<rect x="4" y="7" width="11" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3"/>',lamp:'<path d="M12 22c-5 0-7-3-7-7 0-5 5-6 6-13 5 4 8 8 8 13 0 4-2 7-7 7z"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1" stroke-linecap="round"/>',pen:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>'};
+const node=i=>`<svg class="node" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true">${ICON[i]||`<text x="12" y="18.500" text-anchor="middle" fill="currentColor" stroke="none">${i}</text>`}</svg>`;
+const LINE='<svg class="line" aria-hidden="true"><path class="way"/><path class="gone" pathLength="1" stroke-dasharray="1 1"/></svg>';
+/* data-l marks a line that is read aloud */
+const inside=(c,l='')=>`<div ${l&&'data-l'}><span class="tag">במילים פשוטות</span><span class="t">${c.text}</span></div>${c.more?`<div ${l&&c.say?`data-l data-say="${c.say}"`:''}>${c.more}</div>`:''}<div ${l&&'data-l'}><span class="tag">כתוב בתנ״ך</span><p class="verse"><span class="t">״${c.verse}״</span> <span class="ref">(${c.ref})</span></p></div>${c.view?`<div ${l&&'data-l'}><span class="tag">פירוש, לא כתוב בפסוק</span><span class="t">${c.view}</span></div>`:''}<div class="exam" ${l&&'data-l'}><span class="tag">משפט למבחן</span><span class="t">${c.exam}</span></div>`;
+const BULB='<path d="M24 5c-9 0-14 7-14 14 0 6 5 9 6 14h16c1-5 6-8 6-14 0-7-5-14-14-14z" fill="#ff5a45"/><path d="M27 5.300C35 7 38 13 38 19c0 6-5 9-6 14h-5c6-8 8-18 0-27.700z" fill="#c23122"/><path d="M17 36h14v3H17zM19 41h10v3H19z" fill="#f5b52e"/><path d="M16 17c1-4 3-6 6-7" stroke="#ffd0c7" stroke-width="3" fill="none" stroke-linecap="round"/>';
+const cards=s=>Object.entries(s.cards).map(([k,c])=>`<div class="card ${c.flag?'flag':''}"><button aria-expanded="false" aria-controls="c${s.id}-${k}">${pic(c.flag?BULB:c.ic,'ic')}<strong>${c.t}<small>${c.s}</small></strong><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><div class="in" id="c${s.id}-${k}" hidden>${inside(c,1)}</div></div>`).join('');
+/* the plan: 5 units to a cubit, entrance on top, so "right" in the verse is right here too */
+function planSvg(parts){
+  const on=p=>parts.includes(p),g=(p,d,label)=>on(p)?`<g data-p="${p}">${d}${label||''}</g>`:'',T=(x,y,t,c='')=>`<text x="${x}" y="${y}" class="${c}">${t}</text>`,full=on('sea');
+  const cherub=x=>`<g transform="translate(${x} 398)"><path d="M0-6C-10-22-20-22-25-12C-22-6-24 2-18 10C-10 8-4 4 0 2C4 4 10 8 18 10C24 2 22-6 25-12C20-22 10-22 0-6Z" fill="#f5b52e" stroke="#a86f10" stroke-width="1.500"/><ellipse cy="6" rx="6" ry="12" fill="#ffd36b" stroke="#a86f10" stroke-width="1.500"/><circle cy="-10" r="6" fill="#ffd36b" stroke="#a86f10" stroke-width="1.500"/></g>`;
+  return`<svg class="plan" viewBox="${full?'0 0 340 462':'50 54 240 408'}" ${full?'':'style="max-width:290px"'} role="group" aria-label="תוכנית המקדש"><path d="M110 92h34M196 92h34" stroke="var(--wall)" stroke-width="10"/><path d="M115 88V452H225V88" fill="none" stroke="var(--wall)" stroke-width="10"/>
+  ${g('ulam','<path class="room" d="M120 97h100v46H120z"/>',T(170,126,'אולם'))}<path d="M120 147h30M190 147h30" stroke="var(--wall)" stroke-width="7"/>
+  ${g('heichal','<path class="room" d="M120 151h100v192H120z"/>',T(170,252,'היכל'))}<path d="M120 347h34M186 347h34" stroke="var(--wall)" stroke-width="7"/>
+  ${g('dvir','<path class="room" d="M120 351h100v96H120z"/>',T(170,370,'דביר'))}${g('keruvim','<path d="M120 378h100v36H120z" fill="transparent"/>'+cherub(145)+cherub(195),T(170,434,'כרובים'))}
+  ${g('pillars',[151,189].map(x=>`<circle cx="${x}" cy="108" r="22" fill="transparent"/><circle class="new" cx="${x}" cy="84" r="9"/>`).join(''),T(208,70,'יכין','n')+T(132,70,'בועז','n'))}
+  ${g('sea',Array.from({length:12},(_,i)=>{const a=(Math.floor(i/3)*90+(i%3-1)*24)*Math.PI/180;return`<circle cx="${(290+38*Math.cos(a)).toFixed(1)}" cy="${(62+38*Math.sin(a)).toFixed(1)}" r="5.500" class="ox"/>`}).join('')+'<circle class="new" cx="290" cy="62" r="31"/><circle cx="290" cy="62" r="25" fill="#4fb0ba"/>',T(290,68,'הים','w'))}
+  ${g('lavers',[88,252].map(x=>row(5,i=>`<circle class="new" cx="${x}" cy="${172+i*38}" r="11"/><circle cx="${x}" cy="${172+i*38}" r="7" fill="#4fb0ba"/>`)+`<path d="M${x-22} 155h44v186h-44z" fill="transparent"/>`).join(''),T(44,252,'כיורים','n')+T(297,252,'כיורים','n'))}
+  <path d="M170 ${full?18:62}v${full?44:16}m-7-8l7 8 7-8" fill="none" stroke="var(--coral)" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>${full?T(170,12,'כניסה','n'):T(206,74,'כניסה','n')}</svg>`}
+const planBox=p=>`<div class="planbox" data-parts="${p.parts}"><h3>${p.h}</h3><p class="note">${p.note}</p>${planSvg(p.parts)}<div class="chips">${p.parts.map(x=>`<button data-p="${x}" aria-pressed="false">${PLAN[x][0]}</button>`).join('')}</div><p class="told" role="status"></p>${(p.read||p.parts).map(x=>`<span hidden data-l data-plan="${x}" data-say="${PLAN[x][0]}. ${PLAN[x][1]}"></span>`).join('')}</div>`;
+const YEARS=`<div class="cmp" data-l data-say="המקדש: 7 שנים. הארמון: 13 שנה."><h3>כמה זמן בנו?</h3><p><b>המקדש</b> 7 שנים</p>${years(7,'t')}<p><b>הארמון</b> 13 שנה</p>${years(13,'p')}<p class="note">כל ריבוע הוא שנה אחת.</p></div>`;
+const scene=s=>`<section class="scene" ${s.sky?`style="background:linear-gradient(${s.sky})"`:''}><header><p>${s.id===1?'שלמה והמקדש, מלכים א׳ ':`תחנה ${s.id}, `}${s.ch}</p><${s.id===1?'h1':'h2'} class="title">${s.name}</${s.id===1?'h1':'h2'}>${s.dur?`<p class="dur">${s.dur}</p>`:''}</header>
+<svg viewBox="0 0 400 ${s.id===1?335:300}" role="img" aria-label="${s.alt||'לילה בגבעון. שלמה הצעיר ישן ליד מזבח אבן, הכתר לידו. בענן החלום שלו יש לב עם אוזן.'}">${SCENES[s.id]}</svg></section>`;
+$('all').innerHTML=STATIONS.map(s=>`<article id="s${s.id}" data-k="${s.id}">${scene(s)}<div class="track">${LINE}
+<section class="stop">${node(s.id)}${head(s.h,s.id+'-story')}<div class="story">${s.story.map(p=>`<p data-l><span class="t">${p}</span></p>`).join('')}</div>${s.id===1?'<p class="note">הסיפור כתוב במילים שלנו. ציטוט מהתנ״ך מופיע עם ניקוד ומספר פסוק.</p>':''}</section>
+<section class="stop">${node('learn')}${head('מה צריך לזכור',s.id+'-learn')}${s.years?YEARS:''}${s.plan&&s.id===6?planBox(s.plan):''}<div class="cards">${cards(s)}</div>${s.plan&&s.id!==6?planBox(s.plan):''}</section>
+<section class="stop quiz">${node('lamp')}${head('בדיקה קצרה',s.id+'-quiz')}<div class="box" id="q${s.id}"></div></section></div></article>`).join('')
++`<article id="recap" data-k="recap"><div class="track">${LINE}<section class="stop">${node('list')}<div class="hd"><h2>הכול במסך אחד</h2></div><ol class="recap">${STATIONS.map(s=>`<li><a href="#s${s.id}">${pic(s.ic)}<span><b>${s.name}</b>${s.sum}${s.flag?`<em>${pic(BULB)}${s.flag}</em>`:''}</span></a></li>`).join('')}</ol></section></div></article>
+<article id="exam" data-k="exam"><div class="track">${LINE}<section class="stop">${node('pen')}${head('מבחן מסכם','exam-quiz')}<div class="box" id="qexam"></div></section></div></article>`;
+{let s='',r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;for(let i=0;i<90;i++)s+=`<circle ${i%3?'':'class="tw"'} cx="${Math.round(rnd()*1500-550)}" cy="${Math.round(rnd()*250-110)}" r="${(rnd()*1.3+.7).toFixed(1)}" fill="#fff3df"/>`;$('stars').innerHTML=s}
+
+/* ---------- cards and plan ---------- */
+const openCard=(b,open=true)=>{b.setAttribute('aria-expanded',open);b.nextElementSibling.hidden=!open};
+function pick(box,p){box.querySelectorAll('[data-p]').forEach(e=>{e.classList.toggle('sel',e.dataset.p===p);if(e.tagName==='BUTTON')e.setAttribute('aria-pressed',e.dataset.p===p)});box.querySelector('.told').innerHTML=`<b>${PLAN[p][0]}</b> ${PLAN[p][1]}`}
+$('all').addEventListener('click',e=>{const c=e.target.closest('.card>button');if(c)return openCard(c,c.getAttribute('aria-expanded')!=='true');
+  const p=e.target.closest('[data-p]');if(p)pick(p.closest('.planbox'),p.dataset.p);
+  const b=e.target.closest('.play');if(b){const at=LINES.findIndex(l=>l.part===b.dataset.part);playing&&LINES[now]?.part===b.dataset.part?stop():play(at)}});
+
+/* ---------- questions. A box shows one question; ev() tells the voice what the student did ---------- */
+const YES='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
+const NO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const LAMP='<svg viewBox="0 0 160 120" role="img" aria-label="נר דולק"><circle cx="124" cy="46" r="44" fill="#f5b52e" opacity=".28"/><path class="fl" d="M124 76C104 56 124 44 126 18C146 42 150 62 124 76Z" fill="#f5b52e"/><path class="fl" d="M125 74C116 63 125 57 126 44C137 57 138 67 125 74Z" fill="#fff3c9"/><path d="M14 86C14 70 50 68 76 76L122 72C132 76 128 86 116 90C108 120 26 122 14 86Z" fill="#c97b4a"/><path d="M14 86C26 122 108 120 116 90C94 104 40 106 14 86Z" fill="#8f4d2a"/><ellipse cx="54" cy="79" rx="15" ry="4" fill="#5e2f18"/></svg>';
-function ask(moved){
-  const m=mine();
-  if(m.i>=S.quiz.length){
-    quiz.innerHTML=`<div class="win" tabindex="-1">${LAMP}<h3>התחנה מוארת!</h3><p>אתם יודעים מה שלמה ביקש, ומה קיבל.</p><button class="go quiet">לענות שוב</button></div>`;
-    quiz.querySelector('.go').onclick=()=>{m.i=0;m.form=(m.round=(m.round||0)+1);save();ask(true)};
+const GOOD='נכון!',BAD='עוד לא.';
+let ev=null; // set by the voice while it waits at a question
+const tell=(...lines)=>{if(ev){const f=ev;ev=null;f(lines);return true}return false};
+const show=(box,moved)=>{if(moved){box.querySelector('[tabindex]')?.focus({preventScroll:true});if(!playing&&box.getBoundingClientRect().top<60)goTo(box)}};
+const opts=(o,on)=>mix(o.length).map(k=>`<button class="opt" data-k="${k}"><span>${Array.isArray(o[k])?o[k][0]:o[k]}</span></button>`).join('');
+const more=(box,text,f)=>{const n=document.createElement('button');n.className='go';n.textContent=text;box.append(n);n.onclick=()=>{if(playing&&skip){skip()}else f()}};
+const mark=(box,b,good)=>{box.querySelectorAll('.opt').forEach(o=>o.disabled=true);b.classList.add(good?'good':'bad');b.insertAdjacentHTML('beforeend',good?YES:NO);box.dataset.done=1};
+/* a checkpoint */
+const item=(k,i)=>{const it=S(k).quiz[i];return it.back?{...S(it.back[0]).quiz[it.back[1]],from:it.back[0]}:{...it,from:k}};
+function ask(k,moved){
+  k=+k;  const m=mine(k),n=S(k).quiz.length,box=$('q'+k);delete box.dataset.done;
+  if(m.i>=n){const last=k===TOTAL;
+    box.innerHTML=`<div class="win" tabindex="-1">${LAMP}<h3>התחנה מוארת!</h3><button class="go">${last?'לסיכום':'לתחנה הבאה'}</button><button class="go quiet">לענות שוב</button></div>`;
+    box.querySelector('.go').onclick=()=>last?goTo($('recap')):heard?play(LINES.findIndex(l=>l.part===(k+1)+'-story')):goTo($('s'+(k+1)));
+    box.querySelector('.quiet').onclick=()=>{m.i=0;m.form=m.round=(m.round||0)+1;save();ask(k,true)};
   }else{
-    const it=S.quiz[m.i],f=it.forms[m.form%it.forms.length];
-    quiz.innerHTML=`<p class="step">שאלה ${m.i+1} מתוך ${S.quiz.length}</p><h3 tabindex="-1">${f.q}</h3>${mix(f.o.length).map(k=>`<button class="opt" data-k="${k}"><span>${f.o[k][0]}</span></button>`).join('')}<div class="say" role="status"></div>`;
-    quiz.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b,it,f));
-  }
-  if(moved){quiz.querySelector('[tabindex]').focus({preventScroll:true});if(quiz.getBoundingClientRect().top<60)quiz.scrollIntoView()}
-  paint()}
-function answer(b,it,f){
-  const m=mine(),k=+b.dataset.k,good=k===0,c=S.cards[it.card];
-  quiz.querySelectorAll('.opt').forEach(o=>o.disabled=true);
-  b.classList.add(good?'good':'bad');b.insertAdjacentHTML('beforeend',good?YES:NO);
-  const last=good&&m.i===S.quiz.length-1;
-  quiz.querySelector('.say').innerHTML=`<b>${good?'נכון!':'עוד לא.'}</b>${f.o[k][1]}`;
-  if(!good)quiz.insertAdjacentHTML('beforeend',`<div class="card"><div class="in"><strong>${c.t}</strong>${inside(c)}</div></div>`);
-  const n=document.createElement('button');n.className='go';n.textContent=good?last?'להדליק את הנר':'לשאלה הבאה':'לנסות שאלה אחרת';quiz.append(n);
-  if(good){m.i++;m.form=m.round||0;if(last)m.lit=true}else m.form++;
-  save();n.onclick=()=>ask(true)}
+    const it=item(k,m.i),f=it.forms[(m.form+(it.from===k?0:1))%it.forms.length];
+    box.innerHTML=`<p class="step">שאלה ${m.i+1} מתוך ${n}${it.from===k?'':`, חזרה על תחנה ${it.from}`}</p><h3 tabindex="-1">${f.q}</h3>${opts(f.o)}<div class="say" role="status"></div>`;
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const o=f.o[+b.dataset.k],good=o===f.o[0],c=it.plan?null:S(it.from).cards[it.card];mark(box,b,good);
+      const last=good&&m.i===n-1;box.querySelector('.say').innerHTML=`<b>${good?GOOD:BAD}</b>${o[1]}`;
+      if(!good)box.insertAdjacentHTML('beforeend',`<div class="card"><div class="in">${c?`<strong>${c.t}</strong>${inside(c)}`:`<ul class="mini">${['ulam','heichal','dvir','keruvim'].map(p=>`<li><b>${PLAN[p][0]}</b> ${PLAN[p][1]}</li>`).join('')}</ul><p>המקדש נבנה 7 שנים, והארמון 13 שנה.</p>`}</div></div>`);
+      if(good){m.i++;m.form=m.round||0;if(last)m.lit=true}else m.form++;save();
+      more(box,good?last?'להדליק את הנר':'לשאלה הבאה':'לנסות שאלה אחרת',()=>ask(k,true));
+      tell(good?GOOD:BAD,o[1],...(good||!c?[]:[c.exam]))})}
+  show(box,moved);paint()}
+/* the exam: every answer is explained; the missed ones can be asked again */
+const X=()=>data.exam,byId=id=>EXAM.find(e=>e.id===id);
+function exam(moved){
+  const x=X(),box=$('qexam');delete box.dataset.done;
+  const begin=ids=>{data.exam={ids,i:0,miss:X()?.miss&&ids.length<EXAM.length?X().miss:[]};save();exam(true);if(heard&&!playing)play(LINES.length-1)};
+  if(!x){box.innerHTML=`<h3 tabindex="-1">${EXAM.length} שאלות</h3><p>אחרי כל תשובה יש הסבר. בסוף רואים על מה כדאי לחזור.</p><button class="go">להתחיל</button>`;box.querySelector('.go').onclick=()=>begin(EXAM.map(e=>e.id))}
+  else if(x.i>=x.ids.length){
+    const good=EXAM.length-x.miss.length,back=[...new Set(x.miss.map(id=>byId(id).s))].sort();
+    box.innerHTML=`<div class="win" tabindex="-1">${x.miss.length?'':LAMP}<h3>${good} מתוך ${EXAM.length} נכון</h3><p>${x.miss.length?'כדאי לחזור על התחנות האלה:':'הכול נכון. אתם מוכנים למבחן.'}</p></div>${back.length?`<ul class="mini review">${back.map(k=>`<li><a href="#s${k}">${pic(S(k).ic)}<span><b>${S(k).name}</b> ${(n=>n===1?'טעות אחת':n===2?'שתי טעויות':n+' טעויות')(x.miss.filter(id=>byId(id).s===k).length)}</span></a></li>`).join('')}</ul><button class="go">לענות רק על הטעויות</button>`:''}<button class="go quiet">מבחן מחדש</button>`;
+    const g=box.querySelector('.go:not(.quiet)');if(g)g.onclick=()=>begin([...x.miss]);box.querySelector('.quiet').onclick=()=>begin(EXAM.map(e=>e.id))}
+  else{
+    const e=byId(x.ids[x.i]);let picked=[];
+    const end=(good,lines)=>{x.miss=x.miss.filter(i=>i!==e.id);if(!good)x.miss.push(e.id);x.i++;save();box.dataset.done=1;const f=()=>exam(true);if(e.t==='open'){tell()||f()}else{more(box,x.i<x.ids.length?'לשאלה הבאה':'לתוצאה',f);tell(...lines)}};
+    box.innerHTML=`<p class="step">שאלה ${x.i+1} מתוך ${x.ids.length}. ${e.k}</p><h3 tabindex="-1">${e.q}</h3>`+(e.t==='open'?`<textarea id="open-${e.id}" rows="4" aria-label="התשובה שלכם" placeholder="אפשר לכתוב כאן, או לענות בקול"></textarea><button class="go">להראות תשובה לדוגמה</button>`:opts(e.o))+(e.t==='order'?'<p class="note">לחצו על הראשון, ואז על הבא אחריו.</p><button class="go quiet undo" hidden>להתחיל את הסדר מחדש</button>':'')+'<div class="say" role="status"></div>';
+    const say=box.querySelector('.say');
+    if(e.t==='open'){const a=box.querySelector('textarea');a.value=x.txt?.[e.id]||'';a.oninput=()=>{(x.txt||={})[e.id]=a.value;save()};
+      const b=box.querySelector('.go');b.onclick=()=>{b.remove();say.innerHTML=`<b>תשובה לדוגמה</b>${e.why}`;const d=document.createElement('div');d.className='pair';d.innerHTML='<button class="go quiet" data-g="1">ידעתי</button><button class="go quiet" data-g="">צריך לחזור על זה</button>';box.append(d);d.onclick=c=>{const t=c.target.closest('button');if(t)end(!!t.dataset.g,[])};tell(e.why)}}
+    else if(e.t==='order'){const undo=box.querySelector('.undo');undo.onclick=()=>{picked=[];undo.hidden=true;box.querySelectorAll('.opt').forEach(b=>{b.disabled=false;b.classList.remove('pick');b.querySelector('i')?.remove()})};
+      box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{picked.push(+b.dataset.k);b.disabled=true;b.classList.add('pick');b.insertAdjacentHTML('beforeend',`<i>${picked.length}</i>`);undo.hidden=false;
+        if(picked.length===e.o.length){undo.remove();const good=picked.every((k,i)=>k===i);box.querySelectorAll('.opt').forEach(o=>{o.classList.remove('pick');o.classList.add(picked[+o.dataset.k]===+o.dataset.k?'good':'bad')});say.innerHTML=`<b>${good?GOOD:BAD}</b>${good?'':`<p>הסדר הנכון: ${e.o.join(', ')}.</p>`}${e.why}`;end(good,[good?GOOD:BAD,e.why])}})}
+    else box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const good=b.dataset.k==='0';mark(box,b,good);if(!good)box.querySelector('.opt[data-k="0"]').classList.add('good');say.innerHTML=`<b>${good?GOOD:BAD}</b>${e.why}`;end(good,[good?GOOD:BAD,e.why])})}
+  show(box,moved)}
+
+/* ---------- voice. Recorded clips: audio/{hash of the words}.mp3, the same scheme as the math board ---------- */
+const clipId=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)}return(h>>>0).toString(16).padStart(8,'0')};
+const plain=h=>{const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.ref').forEach(e=>e.remove());return d.textContent.replace(/[״"]/g,'').replace(/\s+/g,' ').replace(/ ([.,])/g,'$1').trim()};
+/* everything that is read aloud, in page order; a checkpoint is one entry where the voice waits */
+const LINES=[];
+for(const a of document.querySelectorAll('article')){const k=a.dataset.k;if(k==='recap')continue;
+  a.querySelectorAll('.stop').forEach((s,i)=>{const part=k==='exam'?'exam-quiz':k+'-'+['story','learn','quiz'][i],box=s.querySelector('.box');
+    if(box)LINES.push({part,box,k,el:box});else s.querySelectorAll('[data-l]').forEach(el=>LINES.push({part,k,el:el.dataset.plan?el.closest('.planbox'):el,plan:el.dataset.plan,card:el.closest('.card')?.firstElementChild,text:plain(el.dataset.say||el.querySelector('.t').innerHTML)}))})}
+let playing=false,run=0,now=-1,skip=null,heard=false,lit=null;
+const au=new Audio();let quit=()=>{};
+const hush=()=>{quit();au.pause()};
+const READ=()=>innerHeight*.3; // where the line being read sits on the screen
+function goTo(el,y=70){scrollTo({top:scrollY+el.getBoundingClientRect().top-y,behavior:calm.matches?'auto':'smooth'})}
+const clip=(text)=>new Promise(res=>{let t=setTimeout(()=>end(),45000);const end=()=>{clearTimeout(t);quit=()=>{};res()};
+  const silent=()=>{clearTimeout(t);t=setTimeout(end,600+text.length*70)}; // no recording: leave time to read
+  quit=end;au.onended=end;au.onerror=silent;au.src='audio/'+clipId(text)+'.mp3';au.play().catch(e=>{if(e.name==='NotAllowedError'){stop()}else if(e.name!=='AbortError')silent()})});
+const light=el=>{lit?.classList.remove('now');lit=el;el?.classList.add('now')};
+const follow=(el,force)=>{const r=el.getBoundingClientRect();if(force||r.top<70||r.bottom>innerHeight-20||Math.abs(r.top-READ())>innerHeight*.25)goTo(el,Math.min(READ(),Math.max(70,innerHeight-r.height-24)))};
+function buttons(){document.body.classList.toggle('playing',playing);const p=playing&&LINES[now]?.part;document.querySelectorAll('.play').forEach(b=>b.classList.toggle('on',b.id==='bar-play'?playing:b.dataset.part===p));$('bar-play').setAttribute('aria-label',playing?'עצירה':'השמעה')}
+function stop(){run++;playing=false;ev=skip=null;hush();light(null);buttons()}
+async function play(i){
+  if(i<0)return;const first=!heard;stop();const me=run;playing=heard=true;
+  if(first){$('tip').hidden=false;setTimeout(()=>$('tip').hidden=true,6000)}
+  for(;i<LINES.length;i++){
+    const l=LINES[now=i];buttons();
+    if(l.box){await question(l,me);if(me===run)stop();return} // the end of a station is a stop
+    if(l.card)openCard(l.card);if(l.plan)pick(l.el,l.plan);
+    light(l.el);if(!(l.plan&&LINES[i-1]?.el===l.el))follow(l.el,true);
+    await clip(l.text);if(me!==run)return;
+    await new Promise(r=>setTimeout(r,250));if(me!==run)return}
+  stop()}
+/* reads the question and its options, waits for the student, reads the explanation, goes on to the next */
+async function question(l,me){
+  const box=l.box,next=()=>l.k==='exam'?exam(true):ask(l.k,true);
+  if(box.dataset.done)next();
+  while(box.querySelector('.opt,textarea')){
+    let said=null,wake;const hear=()=>new Promise(r=>{wake=r});
+    ev=x=>{said=x;hush();wake?.()};
+    follow(box,true);
+    for(const el of [box.querySelector('h3'),...box.querySelectorAll('.opt')]){light(el);await clip(plain((el.querySelector('span')||el).innerHTML));if(me!==run)return;if(said)break}
+    light(null);if(!said){await hear();if(me!==run)return}
+    const open=box.querySelector('.pair'); // an open question: the student also says how it went
+    let out=false,rated=null;skip=()=>{out=true;hush()};if(open)ev=x=>{rated=x;hush();wake?.()};
+    const s=box.querySelector('.say');follow(s);light(s);
+    for(const t of said){if(out||rated)break;await clip(plain(t));if(me!==run)return}
+    light(null);if(open&&!rated){await hear();if(me!==run)return}
+    skip=null;next()}
+  if(box.querySelector('.win')){light(null);follow(box,true);await clip(l.k==='exam'?'סיימתם את המבחן.':'התחנה מוארת!')}}
+/* a scroll by hand moves the reading place: the voice goes on from the line that is now there */
+const rectOf=l=>(l.card&&l.card.getAttribute('aria-expanded')!=='true'?l.card:l.el).getBoundingClientRect();
+function atEye(){const y=READ()+28;let b=0;LINES.forEach((l,i)=>{if(l.plan&&LINES[i-1]?.el===l.el&&i!==now)return;if(l.card&&l.card.getAttribute('aria-expanded')!=='true'&&LINES[i-1]?.card===l.card)return;if(rectOf(l).top<=y)b=i});return b}
+let hand=false,finger=false,rest=0;
+const settle=()=>{clearTimeout(rest);rest=setTimeout(()=>{if(!hand||finger)return;hand=false;if(!playing)return;
+  const i=atEye(),same=i===now||LINES[i].plan&&LINES[i].el===LINES[now].el;if(same)held&&au.play().catch(()=>{});else play(i);held=false},260)};
+let held=false;const byHand=()=>{if(!playing)return;if(!hand){hand=true;if(!au.paused&&!au.ended){held=true;au.pause()}}settle()};
+addEventListener('touchstart',()=>finger=true,{passive:true});addEventListener('touchmove',byHand,{passive:true});
+for(const t of['touchend','touchcancel'])addEventListener(t,()=>{finger=false;if(hand)settle()},{passive:true});
+addEventListener('wheel',byHand,{passive:true});addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.key)&&e.target.tagName!=='TEXTAREA')byHand()});
+$('bar-play').onclick=()=>playing?stop():play(atEye());
+window.voiceLines=()=>[...new Set([...LINES.filter(l=>l.text).map(l=>l.text),GOOD,BAD,'התחנה מוארת!','סיימתם את המבחן.',...STATIONS.flatMap(s=>s.quiz.filter(q=>q.forms).flatMap(q=>q.forms.flatMap(f=>[f.q,...f.o.flat()]))),...EXAM.flatMap(e=>[e.q,...(e.o||[]),e.why])].map(plain))].map(t=>({id:clipId(t),text:t})); // for the recording tool
+
 /* ---------- bar and line ---------- */
 function paint(){
-  const n=STATIONS.filter(s=>data.st[s.id]?.lit).length;
-  $('s1').classList.toggle('done',!!mine().lit);
-  $('lamps').innerHTML=Array.from({length:TOTAL},(_,i)=>`<svg viewBox="0 0 14 21" class="${data.st[i+1]?.lit?'lit':''}" aria-hidden="true"><path class="flame" d="M7 19.500C3 19.500 1 17 1 13.500 1 9 6 8 7 1.500 11 5 13 9 13 13.500 13 17 11 19.500 7 19.500z"/></svg>`).join('');
+  for(const s of STATIONS)$('s'+s.id).classList.toggle('done',!!mine(s.id).lit);
+  const n=STATIONS.filter(s=>mine(s.id).lit).length;
+  $('lamps').innerHTML=STATIONS.map(s=>`<svg viewBox="0 0 14 21" class="${mine(s.id).lit?'lit':''}" aria-hidden="true"><path class="flame" d="M7 19.500C3 19.500 1 17 1 13.500 1 9 6 8 7 1.500 11 5 13 9 13 13.500 13 17 11 19.500 7 19.500z"/></svg>`).join('');
   $('lamps').setAttribute('aria-label',`${n} מתוך ${TOTAL} תחנות מוארות`)}
-$('count').textContent=`תחנה ${S.id} מתוך ${TOTAL}`;
-const track=document.querySelector('.track'),stops=[...document.querySelectorAll('.stop')],calm=matchMedia('(prefers-reduced-motion:reduce)');
-let H=0;
-function draw(){H=track.offsetHeight-60;let d='M22 0';for(let y=0,s=1;y<H;y+=90,s=-s){const e=Math.min(H,y+90);d+=`C${22+s*11} ${y+30} ${22+s*11} ${e-30} 22 ${e}`}
-  $('way').setAttribute('d',d);$('go').setAttribute('d',d);scrolled()}
+const tracks=[...document.querySelectorAll('.track')].map(t=>({t,way:t.querySelector('.way'),gone:t.querySelector('.gone'),stops:[...t.querySelectorAll('.stop')],H:0})),arts=[...document.querySelectorAll('article')];
+function draw(){for(const r of tracks){const H=r.t.offsetHeight;if(H===r.H)continue;r.H=H;let d='M22 0';for(let y=0,s=1;y<H;y+=90,s=-s){const e=Math.min(H,y+90),c=(e-y)/3;d+=`C${22+s*11} ${y+c} ${22+s*11} ${e-c} 22 ${e}`}
+  r.way.setAttribute('d',d);r.gone.setAttribute('d',d)}scrolled()}
 function scrolled(){
-  const at=innerHeight*.62-track.getBoundingClientRect().top,max=document.documentElement.scrollHeight-innerHeight,p=max>0?Math.min(1,scrollY/max):1;
-  const end=p>.985?H:at;
-  $('go').style.strokeDashoffset=calm.matches?0:1-Math.max(0,Math.min(1,end/H));$('go').style.opacity=calm.matches||end>0?1:0;
-  stops.forEach(s=>s.classList.toggle('on',calm.matches||end>=s.offsetTop+26));
+  const max=document.documentElement.scrollHeight-innerHeight,p=max>0?Math.min(1,scrollY/max):1,eye=innerHeight*.62;
+  for(const r of tracks){const end=p>.995?r.H:eye-r.t.getBoundingClientRect().top;
+    r.gone.style.strokeDashoffset=calm.matches?0:1-Math.max(0,Math.min(1,end/r.H));r.gone.style.opacity=calm.matches||end>0?1:0;
+    r.stops.forEach(s=>s.classList.toggle('on',calm.matches||end>=s.offsetTop+26))}
+  let a=arts[0];for(const x of arts)if(x.getBoundingClientRect().top<=innerHeight*.45)a=x;
+  const k=a.dataset.k,w=k==='recap'?['סיכום','כל התחנות']:k==='exam'?['מבחן מסכם',`${EXAM.length} שאלות`]:[S(k).name,`תחנה ${k} מתוך ${TOTAL}`];
+  if($('where').textContent!==w[0]){$('where').textContent=w[0];$('count').textContent=w[1]}
   $('bar').style.setProperty('--p',p)}
-let tick=0;addEventListener('scroll',()=>{tick||=requestAnimationFrame(()=>{tick=0;scrolled()})},{passive:true});
-const sizer=new ResizeObserver(draw);
+let tick=0;addEventListener('scroll',()=>{if(hand)settle();tick||=requestAnimationFrame(()=>{tick=0;scrolled()})},{passive:true});
+
 /* ---------- start ---------- */
-{let s='',r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;for(let i=0;i<90;i++)s+=`<circle ${i%3?'':'class="tw"'} cx="${Math.round(rnd()*1500-550)}" cy="${Math.round(rnd()*250-110)}" r="${(rnd()*1.3+.7).toFixed(1)}" fill="#fff3df"/>`;$('stars').innerHTML=s}
 $('home').hidden=self!==top; // only on the study site itself
-ask();sizer.observe(track);addEventListener('resize',scrolled);
+STATIONS.forEach(s=>ask(s.id));exam();buttons();
+const sizer=new ResizeObserver(draw);tracks.forEach(r=>sizer.observe(r.t));addEventListener('resize',scrolled);draw();
 }</script></body></html>
