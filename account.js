@@ -42,7 +42,15 @@ window.Account=(()=>{
     return changed}
   /* signed in, but these lessons are not this student's */
   function empty(){const d=document.createElement('div');d.id='login';const h=document.createElement('h2');h.textContent='השיעורים שלך עוד לא מוכנים';const b=document.createElement('button');b.textContent='כניסה אחרת';b.onclick=()=>{set('board-token',null);location.reload()};d.append(h,b);cover(d)}
-  const cover=f=>{document.getElementById('login')?.remove();document.body.append(f);for(const e of document.body.children)if(e!==f)e.inert=true};
+  const cover=f=>{document.getElementById('login')?.remove();document.getElementById('subjects')?.remove();document.body.append(f);for(const e of document.body.children)if(e!==f)e.inert=true};
+  /* after sign-in: which subject today. Asked once each time the app is opened; the Bible page's arrow leads back here */
+  function choose(){
+    try{if(sessionStorage.getItem('subject')==='math'){return}}catch{}
+    if(document.getElementById('subjects')||document.getElementById('login'))return;
+    const d=document.createElement('div');d.id='subjects';d.innerHTML='<h2>מה לומדים היום?</h2><button data-s="math">מתמטיקה</button><button data-s="tanakh">תנ״ך</button>';cover(d);
+    d.onclick=e=>{const s=e.target.dataset.s;if(s==='tanakh')location.href='tanakh.html';
+      if(s==='math'){try{sessionStorage.setItem('subject','math')}catch{}d.remove();for(const x of document.body.children)x.inert=false;document.getElementById('go')?.focus()}}}
+  const subjects=()=>{try{sessionStorage.removeItem('subject')}catch{}location.reload()};
   async function login(){
     if(document.getElementById('login'))return;
     const f=document.createElement('form');f.id='login';f.innerHTML=`<h2>כניסה ללוח</h2><label>מספר טלפון<input name="phone" type="tel" inputmode="tel" autocomplete="username" dir="ltr" required></label><label>קוד<input name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" dir="ltr" required></label><p role="alert"></p><button>כניסה</button>`;
@@ -58,6 +66,7 @@ window.Account=(()=>{
       catch(x){m.textContent=window.apiText(x);b.disabled=false}}}
   return{COURSE,TEST,test,
     /* the page calls these */
+    subjects,
     saved:soon,
     /* tries: the answers given, the right one last */
     result(topic,q,wrong,shown,tries){
@@ -67,7 +76,7 @@ window.Account=(()=>{
     turn(){if(!late)return false;merge(late);location.reload();return true},
     /* untouched(): nothing begun since the page opened. free(): not in the middle of an exercise */
     async start(untouched,free){
-      if(!on())return;if(!token())return login();
+      if(!on())return;if(!token())return login();choose();
       const restarted=r=>{if(!(r.test?.round>test().round))return false;if(free()){merge(r);location.reload()}else late=r;return true};
       addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')push(true);else if(token())ask(token()).then(restarted).catch(()=>{})});addEventListener('online',soon);
       try{const r=await ask(token());if(untouched()){if(merge(r))return location.reload()}else restarted(r)}

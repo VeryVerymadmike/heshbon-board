@@ -4,7 +4,7 @@ let bad=0;const ok=(n,c,x='')=>{console.log(c?'ok  ':'FAIL',n,c?'':x);if(!c)bad+
 const req=async(p,t,b)=>{const r=await fetch(A+p,{method:b?'POST':'GET',headers:{...(t&&{Authorization:'Bearer '+t})},body:b&&JSON.stringify(b)});return{s:r.status,b:await r.json()}};
 const login=async(phone,pin)=>(await req('/login','',{phone,pin})).b.token;
 (async()=>{
-const br=await chromium.launch(),errs=[],ctx=async()=>{const c=await br.newContext({...devices['iPhone 13'],reducedMotion:'reduce'}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.route('**/*.mp3',r=>r.abort());return p};
+const br=await chromium.launch(),errs=[],ctx=async()=>{const c=await br.newContext({...devices['iPhone 13'],reducedMotion:'reduce'}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(()=>sessionStorage.setItem('subject','math'));await p.route('**/*.mp3',r=>r.abort());return p};
 const shot=(p,n,o={})=>process.env.SHOTS?p.screenshot({path:process.env.SHOTS+'/'+n+'.png',...o}):0;
 const boss=await login('0501112222','6543');
 for(const[n,i]of[['נועה',1],['יואב',2]])await req('/families',boss,{name:n,phone:'052000000'+i,pin:'2468',courses:['ratio'],parentPhone:'050000000'+i,parentPin:'5151'});
