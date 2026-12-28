@@ -12,5 +12,5 @@ Designed by [Michael Livshiz](https://www.michael-livshiz.com/), built with Clau
 ## Code
 
 - `account.js`: login and progress on the board. `parent.html`: progress view for parents.
-- `tanakh.html`: the Bible study page, one self-contained file plus recorded clips in `audio/`, named by the hash of their words; chosen after sign-in. Its content is the `STATIONS`, `PLAN` and `EXAM` lists, and its progress stays on the phone.
+- `tanakh.html`: the Bible study page, one self-contained file plus recorded clips in `audio/`, named by the hash of their words; chosen after sign-in. Its content is the `STATIONS` and `PLAN` lists and `tanakh-exam.js`. Exam answers go to the parent page; the rest of the progress stays on the phone. With `?parent` both subjects open as a sample for parents, and nothing is kept or sent.
 - `api/`, `lib/`: the service behind them, on Vercel with a Neon database (`DATABASE_URL`). `tests/` runs it locally. Never commit phone numbers, PINs or names.
