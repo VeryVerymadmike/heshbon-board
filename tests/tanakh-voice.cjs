@@ -29,5 +29,16 @@ await v.evaluate(()=>{window.slow=20});await v.click('#qexam .go');await v.waitF
 for(let i=1;i<=18;i++){await v.waitForFunction(i=>document.querySelector('#qexam .step')?.textContent.startsWith('שאלה '+i+' '),i);
   if(await v.$('#qexam textarea')){await v.click('#qexam .go');await v.click('#qexam [data-g="1"]')}else for(const o of (await v.$('#qexam .undo'))?[...Array(await v.locator('#qexam .opt').count()).keys()]:[0])await v.click(`#qexam .opt[data-k="${o}"]`)}
 await v.waitForFunction(()=>!document.body.classList.contains('playing'));ok('exam plays to the end',(await v.textContent('#qexam h3'))==='18 מתוך 18 נכון'&&(await texts()).at(-1)==='סיימתם את המבחן.');
+// real recordings and finger drags, also inside the frame of the old address
+for(const at of['tanakh.html','old']){const p=await open();await p.route('**/old',r=>r.fulfill({contentType:'text/html',body:'<iframe src="/tanakh.html" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>'}));
+  await p.addInitScript(()=>{const A=Audio;window.Audio=function(){return window.au=new A()}});await p.goto(S+at);const f=at==='old'?p.frames()[1]:p.mainFrame(),s=await p.context().newCDPSession(p);await p.waitForTimeout(600);
+  const drag=async(dy,hold)=>{const y=dy>0?200:600,t=(type,y)=>s.send('Input.dispatchTouchEvent',{type,touchPoints:y==null?[]:[{x:200,y}]});await t('touchStart',y);for(let i=1;i<=12;i++){await t('touchMove',y+dy*i/12);await p.waitForTimeout(16)}if(hold)return;await t('touchEnd');await p.waitForTimeout(900)};
+  const where=()=>f.evaluate(()=>{const l=document.querySelector('.now'),m=Object.fromEntries(voiceLines().map(x=>[x.id,x.text]));return{t:au.currentTime,src:au.src,going:!au.paused,y:scrollY,all:l.textContent,said:m[au.src.slice(-12,-4)],lines:[...document.querySelectorAll('[data-l]')].indexOf(l)}});
+  await f.locator('[data-part="2-story"]').tap();await p.waitForTimeout(4500);const a=await where();
+  await drag(60);const b=await where();ok(at+': a small scroll goes back inside the line',b.src===a.src&&b.going&&b.t<a.t+.5&&b.t>.2||b.lines===a.lines-1);
+  await drag(-300);const c=await where();ok(at+': down skips ahead',c.lines>b.lines&&c.going);ok(at+': the lit line is the one heard',c.all.includes(c.said.slice(0,12)));
+  await p.waitForTimeout(700);ok(at+': the page stays where the finger left it',(await where()).y===c.y);
+  await drag(250);const d=await where();ok(at+': up goes back',d.lines<c.lines&&d.going);
+  await drag(-150,true);await p.waitForTimeout(700);ok(at+': silent while the finger holds the page',!(await where()).going);await p.waitForTimeout(1100);ok(at+': a lost finger does not silence it',(await where()).going)}
 ok('no script errors',!errs.length);if(errs.length)console.log(errs);
 await br.close();console.log(bad?bad+' failed':'all passed');process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});
