@@ -95,7 +95,8 @@ q{quotes:"״" "״";font-size:1.12em;font-weight:500}
 .hd{display:flex;align-items:center;gap:12px;margin-bottom:12px}.hd h2{margin:0;flex:1}
 .play{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:var(--teal);color:var(--bg);display:grid;place-items:center;padding:0}
 .play svg{width:24px;fill:currentColor}.play .b,.play.on .a{display:none}.play.on .b{display:inline}.play.on{background:var(--gold);color:#2b1c00}
-#bar .play{background:#fff;color:#0a2f38;width:44px;height:44px;margin-block:-2px}#bar .play.on{background:var(--gold)}
+.hd{position:sticky;top:var(--bar,60px);z-index:4;background:var(--bg);margin-inline:-6px;padding:6px}#recap .hd{position:static}
+.word{border-radius:5px;background:var(--gold);color:#2b1c00;box-shadow:0 0 0 2px var(--gold)}
 .now{border-radius:10px;background:color-mix(in srgb,var(--gold) 26%,transparent);box-shadow:0 0 0 7px color-mix(in srgb,var(--gold) 26%,transparent)}
 .exam.now,.opt.now{box-shadow:0 0 0 3px var(--gold)}.planbox.now,.cmp.now{background:var(--card);border-radius:18px;box-shadow:0 0 0 3px var(--gold)}
 #tip{position:fixed;inset:auto 16px 20px;z-index:6;max-width:420px;margin:auto;padding:12px 16px;border-radius:14px;background:var(--night);color:#fff;text-align:center;box-shadow:0 4px 18px #0006}
@@ -118,8 +119,8 @@ textarea{display:block;width:100%;font:inherit;font-size:17px;color:inherit;back
 @media(max-width:400px){#bar{gap:8px;padding-inline:12px}#bar p{font-size:14px}#bar b{font-size:16px}}
 </style></head><body>
 <div id="bar"><a href="./" id="home" aria-label="חזרה לבחירת מקצוע" hidden><svg viewBox="0 0 24 24" width="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-<p><b id="where"></b><span id="count"></span></p><div id="lamps" role="img"></div><button class="play" id="bar-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M7 4.500v15l12.500-7.500z"/><path class="b" d="M6 5h4.500v14H6zM13.500 5H18v14h-4.500z"/></svg></button><i></i></div>
-<main id="all"></main><p id="tip" role="status" hidden>רוצים לשמוע שוב? גללו קצת למעלה.</p>
+<p><b id="where"></b><span id="count"></span></p><div id="lamps" role="img"></div><i></i></div>
+<main id="all"></main><p id="tip" role="status" hidden>גללו כדי לחזור או לדלג. הקול ימשיך מהמילה המסומנת.</p>
 <template id="scene1">
 <defs><radialGradient id="gl"><stop stop-color="#ffd36b" stop-opacity=".75"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
 <linearGradient id="cl" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3df"/><stop offset="1" stop-color="#ffcdb6"/></linearGradient>
@@ -149,7 +150,7 @@ textarea{display:block;width:100%;font:inherit;font-size:17px;color:inherit;back
 <circle id="glow" cx="30" cy="282" r="62" fill="url(#gl)"/>
 <path d="M8 296C8 289 18 288 30 291L48 286C52 288 50 293 46 296C44 308 14 310 8 296Z" fill="#c97b4a"/><path d="M8 296C14 310 44 308 46 296C38 302 20 303 8 296Z" fill="#8f4d2a"/><path id="sceneflame" d="M48 286C40 277 48 272 49 262C57 272 59 279 48 286Z" fill="#ffd36b"/>
 </template>
-<script src="account.js"></script><script src="tanakh-exam.js"></script>
+<script src="account.js"></script><script src="tanakh-exam.js"></script><script src="tanakh-words.js"></script>
 <script>{
 const $=i=>document.getElementById(i);
 /* ---------- small pictures ---------- */
@@ -519,7 +520,7 @@ const openCard=(b,open=true)=>{b.setAttribute('aria-expanded',open);b.nextElemen
 function pick(box,p){box.querySelectorAll('[data-p]').forEach(e=>{e.classList.toggle('sel',e.dataset.p===p);if(e.tagName==='BUTTON')e.setAttribute('aria-pressed',e.dataset.p===p)});box.querySelector('.told').innerHTML=`<b>${PLAN[p][0]}</b> ${PLAN[p][1]}`}
 $('all').addEventListener('click',e=>{const c=e.target.closest('.card>button');if(c)return openCard(c,c.getAttribute('aria-expanded')!=='true');
   const p=e.target.closest('[data-p]');if(p)pick(p.closest('.planbox'),p.dataset.p);
-  const b=e.target.closest('.play');if(b){const at=LINES.findIndex(l=>l.part===b.dataset.part);playing&&LINES[now]?.part===b.dataset.part?stop():play(at)}});
+  const b=e.target.closest('.play');if(b)press(b.dataset.part)});
 
 /* ---------- questions. A box shows one question; ev() tells the voice what the student did ---------- */
 const YES='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
@@ -527,8 +528,8 @@ const NO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 const LAMP='<svg viewBox="0 0 160 120" role="img" aria-label="נר דולק"><circle cx="124" cy="46" r="44" fill="#f5b52e" opacity=".28"/><path class="fl" d="M124 76C104 56 124 44 126 18C146 42 150 62 124 76Z" fill="#f5b52e"/><path class="fl" d="M125 74C116 63 125 57 126 44C137 57 138 67 125 74Z" fill="#fff3c9"/><path d="M14 86C14 70 50 68 76 76L122 72C132 76 128 86 116 90C108 120 26 122 14 86Z" fill="#c97b4a"/><path d="M14 86C26 122 108 120 116 90C94 104 40 106 14 86Z" fill="#8f4d2a"/><ellipse cx="54" cy="79" rx="15" ry="4" fill="#5e2f18"/></svg>';
 const GOOD='נכון!',BAD='עוד לא.';
 let ev=null; // set by the voice while it waits at a question
-const tell=(...lines)=>{if(ev){const f=ev;ev=null;f(lines);return true}return false};
-const show=(box,moved)=>{if(moved){box.querySelector('[tabindex]')?.focus({preventScroll:true});if(!playing&&box.getBoundingClientRect().top<60)goTo(box)}};
+const tell=(box,...lines)=>{if(lines.length)box.querySelector('.say').lines=lines;if(ev){const f=ev;ev=null;f();return true}return false};
+const show=(box,moved)=>{if(moved){box.querySelector('[tabindex]')?.focus({preventScroll:true});if(!playing&&box.getBoundingClientRect().top<130)goTo(box)}};
 const opts=(o,on)=>mix(o.length).map(k=>`<button class="opt" data-k="${k}"><span>${Array.isArray(o[k])?o[k][0]:o[k]}</span></button>`).join('');
 const more=(box,text,f)=>{const n=document.createElement('button');n.className='go';n.textContent=text;box.append(n);n.onclick=()=>{if(playing&&skip){skip()}else f()}};
 const mark=(box,b,good)=>{box.querySelectorAll('.opt').forEach(o=>o.disabled=true);b.classList.add(good?'good':'bad');b.insertAdjacentHTML('beforeend',good?YES:NO);box.dataset.done=1};
@@ -549,7 +550,7 @@ function ask(k,moved){
       if(!good)box.insertAdjacentHTML('beforeend',`<div class="card"><div class="in">${c?`<strong>${c.t}</strong>${inside(c)}`:`<ul class="mini">${['ulam','heichal','dvir','keruvim'].map(p=>`<li><b>${PLAN[p][0]}</b> ${PLAN[p][1]}</li>`).join('')}</ul><p>המקדש נבנה 7 שנים, והארמון 13 שנה.</p>`}</div></div>`);
       if(good){m.i++;m.form=m.round||0;if(last)m.lit=true}else m.form++;save();
       more(box,good?last?'להדליק את הנר':'לשאלה הבאה':'לנסות שאלה אחרת',()=>ask(k,true));
-      tell(good?GOOD:BAD,o[1],...(good||!c?[]:[c.exam]))})}
+      tell(box,good?GOOD:BAD,o[1],...(good||!c?[]:[c.exam]))})}
   show(box,moved);paint()}
 /* the exam: every answer is explained; the missed ones can be asked again */
 const X=()=>data.exam,byId=id=>EXAM.find(e=>e.id===id);
@@ -563,85 +564,156 @@ function exam(moved){
     const g=box.querySelector('.go:not(.quiet)');if(g)g.onclick=()=>begin([...x.miss]);box.querySelector('.quiet').onclick=()=>begin(EXAM.map(e=>e.id))}
   else{
     const e=byId(x.ids[x.i]);let picked=[];
-    const end=(good,lines,...tries)=>{record(x.round,e.id,good,tries);send();x.miss=x.miss.filter(i=>i!==e.id);if(!good)x.miss.push(e.id);x.i++;save();box.dataset.done=1;const f=()=>exam(true);if(e.t==='open'){tell()||f()}else{more(box,x.i<x.ids.length?'לשאלה הבאה':'לתוצאה',f);tell(...lines)}};
+    const end=(good,lines,...tries)=>{record(x.round,e.id,good,tries);send();x.miss=x.miss.filter(i=>i!==e.id);if(!good)x.miss.push(e.id);x.i++;save();box.dataset.done=1;const f=()=>exam(true);if(e.t==='open'){tell(box)||f()}else{more(box,x.i<x.ids.length?'לשאלה הבאה':'לתוצאה',f);tell(box,...lines)}};
     box.innerHTML=`<p class="step">שאלה ${x.i+1} מתוך ${x.ids.length}. ${e.k}</p><h3 tabindex="-1">${e.q}</h3>`+(e.t==='open'?`<textarea id="open-${e.id}" rows="4" aria-label="התשובה שלכם" placeholder="אפשר לכתוב כאן, או לענות בקול"></textarea><button class="go">להראות תשובה לדוגמה</button>`:opts(e.o))+(e.t==='order'?'<p class="note">לחצו על הראשון, ואז על הבא אחריו.</p><button class="go quiet undo" hidden>להתחיל את הסדר מחדש</button>':'')+'<div class="say" role="status"></div>';
     const say=box.querySelector('.say');
     if(e.t==='open'){const a=box.querySelector('textarea');let wrote='';a.value=x.txt?.[e.id]||'';a.oninput=()=>{(x.txt||={})[e.id]=a.value;save()};
-      const b=box.querySelector('.go');b.onclick=()=>{wrote=a.value.trim();b.remove();say.innerHTML=`<b>תשובה לדוגמה</b>${e.why}`;const d=document.createElement('div');d.className='pair';d.innerHTML='<button class="go quiet" data-g="1">ידעתי</button><button class="go quiet" data-g="">צריך לחזור על זה</button>';box.append(d);d.onclick=c=>{const t=c.target.closest('button');if(t)end(!!t.dataset.g,[],...(wrote?[wrote]:[]))};tell(e.why)}}
+      const b=box.querySelector('.go');b.onclick=()=>{wrote=a.value.trim();b.remove();say.innerHTML=`<b>תשובה לדוגמה</b>${e.why}`;const d=document.createElement('div');d.className='pair';d.innerHTML='<button class="go quiet" data-g="1">ידעתי</button><button class="go quiet" data-g="">צריך לחזור על זה</button>';box.append(d);d.onclick=c=>{const t=c.target.closest('button');if(t)end(!!t.dataset.g,[],...(wrote?[wrote]:[]))};tell(box,e.why)}}
     else if(e.t==='order'){const undo=box.querySelector('.undo');undo.onclick=()=>{picked=[];undo.hidden=true;box.querySelectorAll('.opt').forEach(b=>{b.disabled=false;b.classList.remove('pick');b.querySelector('i')?.remove()})};
       box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{picked.push(+b.dataset.k);b.disabled=true;b.classList.add('pick');b.insertAdjacentHTML('beforeend',`<i>${picked.length}</i>`);undo.hidden=false;
         if(picked.length===e.o.length){undo.remove();const good=picked.every((k,i)=>k===i);box.querySelectorAll('.opt').forEach(o=>{o.classList.remove('pick');o.classList.add(picked[+o.dataset.k]===+o.dataset.k?'good':'bad')});say.innerHTML=`<b>${good?GOOD:BAD}</b>${good?'':`<p>הסדר הנכון: ${e.o.join(', ')}.</p>`}${e.why}`;end(good,[good?GOOD:BAD,e.why],picked.map(k=>e.o[k]).join(', '))}})}
     else box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const good=b.dataset.k==='0';mark(box,b,good);if(!good)box.querySelector('.opt[data-k="0"]').classList.add('good');say.innerHTML=`<b>${good?GOOD:BAD}</b>${e.why}`;end(good,[good?GOOD:BAD,e.why],b.querySelector('span').textContent)})}
   show(box,moved)}
 
-/* ---------- voice. Recorded clips: audio/{hash of the words}.mp3, the same scheme as the math board ---------- */
+/* ---------- voice. Recorded clips: audio/{hash of the words}.mp3, the same scheme as the math board.
+   The page and the voice are one timeline: while it reads, the page moves so that the spoken word stays at the reading line,
+   and moving the page by hand moves the voice, word by word. TANAKH_WORDS says when each word begins ---------- */
 const clipId=t=>{let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)}return(h>>>0).toString(16).padStart(8,'0')};
-const plain=h=>{const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.ref').forEach(e=>e.remove());return d.textContent.replace(/[״"]/g,'').replace(/\s+/g,' ').replace(/ ([.,])/g,'$1').trim()};
+const tidy=t=>t.replace(/[״"]/g,'').replace(/\s+/g,' ').replace(/ ([.,])/g,'$1').trim();
+const plain=h=>{const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.ref').forEach(e=>e.remove());return tidy(d.textContent)};
+/* a piece of text that is read: el, its words as spans when the text on the page is what is said, and when each begins */
+function piece(el,text,more){
+  const bare=w=>w.replace(/[.,]+$/,'');
+  const p={el,text,at:(TANAKH_WORDS[clipId(text)]||[]).map(x=>x/100),...more},want=text.split(' ');if(p.at.length!==want.length)return p;
+  const nodes=[],walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let all='';while(walk.nextNode()){const n=walk.currentNode;if(n.parentElement.closest('.ref,.tag'))continue;if(getComputedStyle(n.parentElement).display!=='inline')all+='\n';nodes.push([n,all.length,n.data.length]);all+=n.data;if(all.length&&getComputedStyle(n.parentElement).display!=='inline')all+='\n'}
+  const found=[...all.matchAll(/\S+/g)].map(m=>({a:m.index,b:m.index+m[0].length,w:tidy(m[0])})).filter(x=>bare(x.w));
+  const from=found.findIndex((_,i)=>want.every((w,k)=>found[i+k]&&bare(found[i+k].w)===bare(w)));if(from<0)return p;
+  const spans=want.map(()=>[]),use=found.slice(from,from+want.length);
+  for(const[n,s,len]of nodes){let node=n,at=s;for(const[k,x]of use.entries()){const a=Math.max(x.a,at),b=Math.min(x.b,s+len);if(a>=b)continue;
+    if(a>at)node=node.splitText(a-at);const next=b<s+len?node.splitText(b-a):null,e=document.createElement('span');node.replaceWith(e);e.append(node);spans[k].push(e);node=next;at=b;if(!node)break}}
+  if(spans.every(s=>s.length))p.words=spans;return p}
 /* everything that is read aloud, in page order; a checkpoint is one entry where the voice waits */
 const LINES=[];
 for(const a of document.querySelectorAll('article')){const k=a.dataset.k;if(k==='recap')continue;
   a.querySelectorAll('.stop').forEach((s,i)=>{const part=k==='exam'?'exam-quiz':k+'-'+['story','learn','quiz'][i],box=s.querySelector('.box');
-    if(box)LINES.push({part,box,k,el:box});else s.querySelectorAll('[data-l]').forEach(el=>LINES.push({part,k,el:el.dataset.plan?el.closest('.planbox'):el,plan:el.dataset.plan,card:el.closest('.card')?.firstElementChild,text:plain(el.dataset.say||el.querySelector('.t').innerHTML)}))})}
-let playing=false,run=0,now=-1,skip=null,heard=false,lit=null;
-const au=new Audio();let quit=()=>{};
-const hush=()=>{quit();au.pause()};
-const READ=()=>innerHeight*.3; // where the line being read sits on the screen
-function goTo(el,y=70){scrollTo({top:scrollY+el.getBoundingClientRect().top-y,behavior:calm.matches?'auto':'smooth'})}
-const clip=(text,part=0)=>new Promise(res=>{let t=setTimeout(()=>end(),45000);const end=()=>{clearTimeout(t);quit=()=>{};res()};
-  const silent=()=>{clearTimeout(t);t=setTimeout(end,600+text.length*70)}; // no recording: leave time to read
-  quit=end;au.onended=end;au.onerror=silent;au.onloadedmetadata=()=>{if(part)au.currentTime=part*au.duration};au.src=window.CLIPS?.[clipId(text)]||'audio/'+clipId(text)+'.mp3';au.play().catch(e=>{if(e.name==='NotAllowedError'){stop()}else if(e.name!=='AbortError')silent()})});
-const light=el=>{lit?.classList.remove('now');lit=el;el?.classList.add('now')};
-const follow=(el,force)=>{const r=el.getBoundingClientRect();if(force||r.top<70||r.bottom>innerHeight-20||Math.abs(r.top-READ())>innerHeight*.25)goTo(el,Math.min(READ(),Math.max(70,innerHeight-r.height-24)))};
-function buttons(){document.body.classList.toggle('playing',playing);const p=playing&&LINES[now]?.part;document.querySelectorAll('.play').forEach(b=>b.classList.toggle('on',b.id==='bar-play'?playing:b.dataset.part===p));$('bar-play').setAttribute('aria-label',playing?'עצירה':'השמעה')}
-function stop(){run++;playing=false;ev=skip=null;hush();light(null);buttons()}
-/* part: how far into the line to begin, after a scroll by hand */
-async function play(i,part){
-  if(i<0)return;const first=!heard;stop();const me=run;playing=heard=true;
-  if(first){$('tip').hidden=false;setTimeout(()=>$('tip').hidden=true,6000)}
+    if(box)return LINES.push({part,box,k,el:box});
+    s.querySelectorAll('[data-l]').forEach(el=>{const d=el.dataset,all=d.plan&&[...el.parentElement.querySelectorAll('[data-plan]')];
+      LINES.push(piece(d.plan?el.closest('.planbox'):d.say?el:el.querySelector('.t'),plain(d.say||el.querySelector('.t').innerHTML),{part,k,plan:d.plan,share:all&&[all.indexOf(el),all.length],card:el.closest('.card')?.firstElementChild}))})})}
+/* the pieces of a checkpoint as it is now: the question, the options and, once answered, the explanation */
+function pieces(box){
+  if(!box.querySelector('.opt,textarea')){const h=box.querySelector('.win h3');return h?[piece(h,box.id==='qexam'?'סיימתם את המבחן.':'התחנה מוארת!')]:[]}
+  if(box.read?.html===box.querySelector('h3')&&box.read.said===box.querySelector('.say').lines)return box.read.list;
+  const list=[box.querySelector('h3'),...box.querySelectorAll('.opt>span')].map(e=>piece(e,plain(e.innerHTML))),say=box.querySelector('.say'),said=say.lines;
+  for(const t of said||[]){const w=plain(t),spots=[say,...box.querySelectorAll('.card .exam .t')].map(e=>piece(e,w));list.push({...(spots.find(p=>p.words)||spots[0]),after:true})}
+  box.read={html:box.querySelector('h3'),said,list};return list}
+
+/* the sound: decoded clips, so that it can begin at any word at once. An audio element cannot do that reliably on an iPhone */
+let ctx,source=null,ends=null,t0=0,dur=0;const clips=new Map();
+const wakeUp=()=>{if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();try{navigator.audioSession.type='playback'}catch{}}if(ctx.state!=='running')ctx.resume().catch(()=>{})}; // 'playback': also when the phone is on silent
+function load(text){const id=clipId(text);let c=clips.get(id);if(c)clips.delete(id);
+  else{c=(async()=>{try{const own=window.CLIPS?.[id],b=own?own.slice().buffer:await(await fetch('audio/'+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r})).arrayBuffer();return await new Promise((y,n)=>ctx.decodeAudioData(b,y,n))}catch{return null}})();c.then(b=>{if(!b)clips.delete(id)})}
+  clips.set(id,c);if(clips.size>16)clips.delete(clips.keys().next().value);return c}
+const time=()=>source?Math.max(0,Math.min(dur,ctx.currentTime-(ctx.outputLatency||0)-t0)):at.t;
+function hush(){if(!source)return;const s=source;at.t=time();source=null;s.onended=null;try{s.stop()}catch{}const f=ends;ends=null;f?.()}
+/* reads one piece from second t; ends early when hushed */
+async function speak(p,t,me){
+  while(hand&&me===run)await rest(60);if(me!==run)return;
+  at={p,t};point();const b=await load(p.text);if(me!==run)return;while(hand&&me===run)await rest(60);if(me!==run)return;
+  dur=b?b.duration:.6+p.text.length*.07;if(t>=dur)t=0; // no recording: leave time to read
+  const s=ctx.createBufferSource();s.buffer=b||ctx.createBuffer(1,Math.ceil(dur*8000),8000);s.connect(ctx.destination);
+  await new Promise(done=>{ends=done;s.onended=()=>{if(source===s){at.t=dur;source=null;ends=null;done()}};source=s;t0=ctx.currentTime-t;s.start(0,t)})}
+const rest=ms=>new Promise(r=>setTimeout(r,ms));
+
+let playing=false,hand=false,run=0,now=-1,skip=null,heard=false,at={p:null,t:0},left=null; // at: the piece being read and the second in it; left: where it was stopped
+function goTo(el,y=140){scrollTo({top:scrollY+el.getBoundingClientRect().top-y,behavior:calm.matches?'auto':'smooth'})}
+function buttons(){document.body.classList.toggle('playing',playing);const p=playing&&LINES[now]?.part;document.querySelectorAll('.play').forEach(b=>{const on=b.dataset.part===p;b.classList.toggle('on',on);b.setAttribute('aria-label',(on?'עצירה: ':'השמעה: ')+b.previousElementSibling.textContent)})}
+function stop(){if(playing&&at.p){hush();left={i:now,p:at.p,t:at.t,y:scrollY,h:at.p.el.isConnected?height(at.p,at.t):0,end:at.t>dur-.1}}run++;playing=hand=false;ev=skip=null;hush();point(null);buttons()}
+
+/* where a moment of a piece is on the page. A row of words is as high as the next row is far, and the place moves down it from word to word */
+const top=e=>e.getBoundingClientRect().top+scrollY;
+function area(p){const r=(p.card&&p.card.getAttribute('aria-expanded')!=='true'?p.card:p.el).getBoundingClientRect(),[i,n]=p.share||[0,1];return[r.top+scrollY+r.height*i/n,r.height/n]}
+function places(p){ // the height of each word, and the end
+  const r=p.words.map(s=>s[0].getBoundingClientRect()),row=[];r.forEach((x,i)=>{const l=row.at(-1);if(l&&Math.abs(x.top+x.height/2-l.mid)<x.height*.6){l.w.push(i)}else row.push({mid:x.top+x.height/2,top:x.top+scrollY,h:x.height*1.25,w:[i]})});
+  const y=[];row.forEach((l,n)=>{const h=row[n+1]?row[n+1].top-l.top:l.h,wide=l.w.reduce((s,i)=>s+r[i].width,0)||1;let x=0;for(const i of l.w){y.push(l.top+h*x/wide);x+=r[i].width}});
+  const l=row.at(-1);y.push(l.top+l.h);return y}
+const wordAt=(p,t)=>{let k=0;while(k+1<p.at.length&&p.at[k+1]<=t+.01)k++;return k};
+function height(p,t){
+  if(p.words){const y=places(p),k=wordAt(p,t),a=p.at[k],b=p.at[k+1]??Math.max(dur,a+.3);return y[k]+(y[k+1]-y[k])*Math.max(0,Math.min(1,(t-a)/(b-a)))}
+  const[y,h]=area(p);return y+h*Math.min(1,t/(dur||1))}
+/* the piece and the word at a height on the page. Between pieces: the next one, or on the way back the nearer one */
+function find(y,back,part){
+  const all=LINES.flatMap((l,i)=>part&&l.part!==part?[]:l.box?pieces(l.box).map(p=>({i,p})):[{i,p:l}]).filter(x=>x.p.el.getClientRects().length&&!x.p.el.closest('.win'));
+  let best=null;for(const x of all){const[a,h]=area(x.p);if(a<=y)best={...x,in:y<a+h,end:a+h};else{if(!best||!best.in&&(!back||a-y<y-best.end))best={...x,start:true};break}}
+  if(!best)return null;const{i,p,start}=best;if(start)return{i,p,k:0,t:0};
+  if(!p.words)return{i,p,k:0,t:0};
+  const ys=places(p);let k=0;while(k+1<p.words.length&&ys[k+1]<=y+.5)k++;return{i,p,k,t:p.at[k]}}
+/* the word that is heard is marked; a piece without words is marked whole */
+let marked=[];
+function point(p=at.p,t=playing?time():0){
+  const e=!p?[]:p.words?p.words[wordAt(p,t)]:[p.el.closest('.opt,[data-l]')||p.el];if(e.length===marked.length&&e.every((x,i)=>x===marked[i]))return;
+  marked.forEach(x=>x.classList.remove('now','word'));e.forEach(x=>x.classList.add(p.words?'word':'now'));marked=e}
+
+/* the page follows the voice, a little on every frame */
+const READ=()=>Math.max(150,innerHeight*.36);
+let set=0,fine=0,tall=0; // set: the last place the page was put or left at. fine: the same, not rounded. tall: the height of the page then
+const goal=()=>{const l=LINES[now];if(l.box||!at.p.words){const r=(l.box||l.el).getBoundingClientRect();if(r.height<innerHeight-160)return r.top+scrollY-Math.max(140,Math.min(READ(),innerHeight-r.height-16))}return height(at.p,time())-READ()};
+function frame(){
+  if(!playing)return;requestAnimationFrame(frame);if(hand){const f=find(scrollY+eye,scrollY<y0);if(f)point(f.p,f.t);return}
+  point();if(finger||!at.p||!at.p.el.isConnected)return;
+  const max=document.documentElement.scrollHeight-innerHeight,to=Math.max(0,Math.min(max,goal())),d=to-fine;
+  if(Math.abs(d)<.4)return;fine=calm.matches?(Math.abs(d)>26?to:fine):Math.abs(d)>innerHeight*2?to:fine+Math.sign(d)*Math.min(Math.abs(d)*.12,innerHeight*.06);
+  scrollTo({top:fine,behavior:'instant'});set=scrollY;if(Math.abs(set-fine)>2)fine=set}
+const settleHere=()=>{fine=set=scrollY;tall=document.documentElement.scrollHeight};
+
+/* all cards are open while it reads, so that nothing moves on the page later */
+function openAll(){const ref=[...document.querySelectorAll('.hd')].find(e=>e.parentElement.getBoundingClientRect().bottom>70)?.parentElement,was=ref?.getBoundingClientRect().top;
+  document.querySelectorAll('.cards>.card>button').forEach(b=>openCard(b));if(ref)scrollBy({top:ref.getBoundingClientRect().top-was,behavior:'instant'})}
+/* from: {p,t} the piece and second to begin at */
+async function play(i,from){
+  if(i<0)return;const first=!heard;wakeUp();stop();const me=run;playing=heard=true;now=i;if(first){openAll();$('tip').hidden=false;setTimeout(()=>$('tip').hidden=true,7000)}
+  settleHere();at={p:from?.p||(LINES[i].box?pieces(LINES[i].box)[0]:LINES[i]),t:from?.t||0};requestAnimationFrame(frame);
   for(;i<LINES.length;i++){
     const l=LINES[now=i];buttons();
-    if(l.box){await question(l,me);if(me===run)stop();return} // the end of a station is a stop
-    if(l.card)openCard(l.card);if(l.plan)pick(l.el,l.plan);
-    light(l.el);if(part===undefined&&!(l.plan&&LINES[i-1]?.el===l.el))follow(l.el,true);
-    await clip(l.text,part);part=undefined;if(me!==run)return;
-    do await new Promise(r=>setTimeout(r,250));while(hand&&me===run);if(me!==run)return}
+    if(l.box){await question(l,me,from);if(me===run){stop();left=null}return} // the end of a station is a stop
+    if(l.card)openCard(l.card);if(l.plan)pick(l.el,l.plan);const after=LINES[i+1]?.text;if(after)setTimeout(()=>me===run&&load(after),400);
+    await speak(l,from?.t||0,me);from=null;if(me!==run)return;
+    await rest(200);while(hand&&me===run)await rest(60);if(me!==run)return}
   stop()}
 /* reads the question and its options, waits for the student, reads the explanation, goes on to the next */
-async function question(l,me){
-  const box=l.box,next=()=>l.k==='exam'?exam(true):ask(l.k,true);
-  if(box.dataset.done)next();
+async function question(l,me,from){
+  const box=l.box,next=()=>{l.k==='exam'?exam(true):ask(l.k,true);settleHere()},read=async list=>{for(const p of list){if(out)return;await speak(p,from?.t||0,me);from=null;if(me!==run)return;await rest(120)}};
+  let out=false;
   while(box.querySelector('.opt,textarea')){
-    let said=null,wake;const hear=()=>new Promise(r=>{wake=r});
-    ev=x=>{said=x;hush();wake?.()};
-    follow(box,true);
-    for(const el of [box.querySelector('h3'),...box.querySelectorAll('.opt')]){light(el);await clip(plain((el.querySelector('span')||el).innerHTML));if(me!==run)return;if(said)break}
-    light(null);if(!said){await hear();if(me!==run)return}
+    out=false;let wake,said=false;const hear=()=>new Promise(r=>{wake=r});
+    let list=pieces(box);const begin=Math.max(0,list.indexOf(from?.p));if(list[begin]!==from?.p)from=null;
+    if(!box.querySelector('.say').lines){
+      ev=()=>{said=out=true;hush();wake?.()};await read(list.slice(begin));if(me!==run)return;if(!said){point(null);await hear();if(me!==run)return}
+      list=pieces(box);from=null;out=false;settleHere()}
     const open=box.querySelector('.pair'); // an open question: the student also says how it went
-    let out=false,rated=null;skip=()=>{out=true;hush()};if(open)ev=x=>{rated=x;hush();wake?.()};
-    const s=box.querySelector('.say');follow(s);light(s);
-    for(const t of said){if(out||rated)break;await clip(plain(t));if(me!==run)return}
-    light(null);if(open&&!rated){await hear();if(me!==run)return}
-    skip=null;next()}
-  if(box.querySelector('.win')){light(null);follow(box,true);await clip(l.k==='exam'?'סיימתם את המבחן.':'התחנה מוארת!')}}
-/* a scroll by hand moves the reading place: the voice goes on from the line that is now there */
-const rectOf=l=>(l.card&&l.card.getAttribute('aria-expanded')!=='true'?l.card:l.el).getBoundingClientRect();
-/* the line at a height on the screen, and how far into it that is, 0 to 1. Between two lines: the next one, or on the way back the one before */
-function lineAt(y){let i=0;LINES.forEach((l,n)=>{if(l.plan&&LINES[n-1]?.el===l.el&&n!==now)return;if(l.card&&l.card.getAttribute('aria-expanded')!=='true'&&LINES[n-1]?.card===l.card)return;if(rectOf(l).top<=y)i=n});
-  const l=LINES[i],r=rectOf(l),f=l.text&&!l.plan&&rectOf(l).height===l.el.offsetHeight?(y-r.top)/r.height:0;
-  return f>1?[i<now?i:Math.min(i+1,LINES.length-1),0]:[i,Math.max(0,Math.min(.95,f))]}
-const atEye=()=>lineAt(READ()+28)[0];
-let hand=false,finger=false,bar=false,rest=0,held=false,was=0,y0=0,eye=0; // was: the scroll before this one, since a passive event can come after the page has moved
-// eye: how high on the screen the voice was when the scroll began; it goes on from what is there now
-const target=()=>lineAt(Math.max(75,Math.min(innerHeight*.8,eye)));
-const settle=wait=>{clearTimeout(rest);rest=setTimeout(()=>{if(!hand)return;if(finger&&!wait)return settle(1200);hand=finger=false;was=scrollY;if(!playing)return; // a lost touchend must not leave it silent
-  const[i,f]=target();if(LINES[i].box&&i===now||Math.abs(scrollY-y0)<12){light(LINES[now].box?null:LINES[now].el);if(held)au.play().catch(()=>{})}else play(i,f)},wait||260)};
-const byHand=()=>{if(!playing)return;if(!hand){hand=true;y0=was;held=!au.paused&&!au.ended;const l=LINES[now],r=rectOf(l),top=r.top+scrollY-y0,done=l.box?0:au.ended?1:au.currentTime/au.duration||0;
-  eye=l.box?Math.max(top+1,Math.min(top+r.height-1,READ())):top+r.height*done;if(held)au.pause()}settle()};
-addEventListener('touchstart',()=>finger=true,{passive:true});addEventListener('touchmove',byHand,{passive:true});
-for(const t of['touchend','touchcancel'])addEventListener(t,e=>{finger=e.touches.length>0;if(hand)settle()},{passive:true});
-addEventListener('wheel',byHand,{passive:true});addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.key)&&e.target.tagName!=='TEXTAREA')byHand()});
-addEventListener('mousedown',e=>bar=e.target===document.documentElement);addEventListener('mouseup',()=>bar=false); // the scroll bar
-$('bar-play').onclick=()=>playing?stop():play(atEye());
+    let rated=false;skip=()=>{out=true;hush()};if(open)ev=()=>{rated=out=true;hush();wake?.()};
+    await read(list.slice(Math.max(begin,0)).filter((p,n)=>p.after||from));if(me!==run)return;
+    if(open&&!rated){point(null);await hear();if(me!==run)return}
+    skip=ev=null;if(!out)await rest(250);while(hand&&me===run)await rest(60);if(me!==run)return;next()}
+  const w=pieces(box);if(w.length&&box.querySelector('.win'))await speak(w[0],0,me)}
+
+/* by hand: the voice is silent while the page moves, the word it would go on from is marked, and it goes on from there once the page rests.
+   Whatever moves the page counts: a finger, a wheel, the scroll bar. The page knows every place it was put at itself */
+let finger=false,held=0,settle=0,eye=0,y0=0; // eye: how far under the top of the screen the voice was; y0: the scroll when it began
+function grab(){if(!playing||!at.p||!at.p.el.isConnected)return;if(!hand){const t=time();hand=true;y0=set;eye=Math.max(135,Math.min(innerHeight-60,height(at.p,t)-y0));hush()}rests()}
+const rests=()=>{clearTimeout(settle);settle=setTimeout(()=>{if(!hand)return;if(finger&&held++<9)return rests();held=0; // a lost touchend must not leave it silent
+  const f=find(scrollY+eye,scrollY<y0);hand=false;settleHere();if(!playing)return;
+  if(f)play(f.i,f);else stop()},170)};
+addEventListener('touchstart',e=>{finger=true;if(playing)wakeUp()},{passive:true});
+for(const t of['touchend','touchcancel'])addEventListener(t,e=>{finger=e.touches.length>0;if(playing){wakeUp();if(hand)rests();else if(!finger)settleHere()}},{passive:true});
+addEventListener('scroll',()=>{if(!playing)return;if(hand){held=0;return rests()}const h=document.documentElement.scrollHeight;if(h!==tall)return settleHere();if(Math.abs(scrollY-set)>(finger?1:3))grab()},{passive:true});
+addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
+/* the button of a section: stops, goes on from where it was stopped, or from the word that a scroll since then leads to, or begins */
+function press(part){
+  if(playing&&LINES[now]?.part===part)return stop();
+  const here=left&&LINES[left.i].part===part&&left.p.el.isConnected,d=here&&scrollY-left.y;
+  if(here&&Math.abs(d)<8)return left.end&&LINES[left.i+1]?.part===part?play(left.i+1):play(left.i,left);
+  const i=LINES.findIndex(l=>l.part===part),s=document.querySelector(`.play[data-part="${part}"]`).closest('.stop'),f=here?find(left.h+d,d<0,part):top(s)<scrollY&&find(scrollY+READ(),false,part);f?play(f.i,f):play(i)}
+window.voiceGaps=()=>LINES.flatMap(l=>l.box?pieces(l.box):[l]).filter(p=>!p.words).map(p=>p.text); // read with no word marked
 window.voiceLines=()=>[...new Set([...LINES.filter(l=>l.text).map(l=>l.text),GOOD,BAD,'התחנה מוארת!','סיימתם את המבחן.',...STATIONS.flatMap(s=>s.quiz.filter(q=>q.forms).flatMap(q=>q.forms.flatMap(f=>[f.q,...f.o.flat()]))),...EXAM.flatMap(e=>[e.q,...(e.o||[]),e.why])].map(plain))].map(t=>({id:clipId(t),text:t})); // for the recording tool
 
 /* ---------- bar and line ---------- */
@@ -662,7 +734,7 @@ function scrolled(){
   const k=a.dataset.k,w=k==='recap'?['סיכום','כל התחנות']:k==='exam'?['מבחן מסכם',`${EXAM.length} שאלות`]:[S(k).name,`תחנה ${k} מתוך ${TOTAL}`];
   if($('where').textContent!==w[0]){$('where').textContent=w[0];$('count').textContent=w[1]}
   $('bar').style.setProperty('--p',p)}
-let tick=0;addEventListener('scroll',()=>{if(bar)byHand();if(hand)settle();else was=scrollY;tick||=requestAnimationFrame(()=>{tick=0;scrolled();if(hand&&playing){const l=LINES[target()[0]];light(l.box?l.box.querySelector('h3'):l.el)}})},{passive:true});
+let tick=0;addEventListener('scroll',()=>{tick||=requestAnimationFrame(()=>{tick=0;scrolled()})},{passive:true});
 
 /* ---------- start ---------- */
 $('home').hidden=!!window.CLIPS; // not in the artifact copy. The site's old address shows this page in a frame
@@ -671,5 +743,6 @@ if(PARENT){$('home').href='parent.html';$('home').setAttribute('aria-label','ח�
 send();addEventListener('online',send);addEventListener('visibilitychange',send);
 window.keepFresh?.(()=>!playing&&(!PARENT||scrollY<100)); // a new version loads on opening or on coming back; a sample would lose its place
 STATIONS.forEach(s=>ask(s.id));exam();buttons();
+{const f=()=>document.body.style.setProperty('--bar',$('bar').offsetHeight+'px');f();addEventListener('resize',f)}
 const sizer=new ResizeObserver(draw);tracks.forEach(r=>sizer.observe(r.t));addEventListener('resize',scrolled);draw();
 }</script></body></html>
