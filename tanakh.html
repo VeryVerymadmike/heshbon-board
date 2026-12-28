@@ -656,7 +656,7 @@ function scrolled(){
 let tick=0;addEventListener('scroll',()=>{if(hand)settle();tick||=requestAnimationFrame(()=>{tick=0;scrolled()})},{passive:true});
 
 /* ---------- start ---------- */
-$('home').hidden=self!==top; // only on the study site itself
+$('home').hidden=!!window.CLIPS; // not in the artifact copy. The site's old address shows this page in a frame
 if(PARENT){$('home').href='parent.html';$('home').setAttribute('aria-label','חזרה לדף ההורה')}
 {const x=data.exam;if(x&&!x.round){x.round=newRound();(x.ids.length===EXAM.length?x.ids.slice(0,x.i):EXAM.map(e=>e.id)).forEach(id=>record(x.round,id,!x.miss.includes(id),[]));save()}} // an exam from before answers were sent
 send();addEventListener('online',send);addEventListener('visibilitychange',send);
