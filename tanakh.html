@@ -539,7 +539,7 @@ function ask(k,moved){
   k=+k;  const m=mine(k),n=S(k).quiz.length,box=$('q'+k);delete box.dataset.done;
   if(m.i>=n){const last=k===TOTAL;
     box.innerHTML=`<div class="win" tabindex="-1">${LAMP}<h3>התחנה מוארת!</h3><button class="go">${last?'לסיכום':'לתחנה הבאה'}</button><button class="go quiet">לענות שוב</button></div>`;
-    box.querySelector('.go').onclick=()=>last?goTo($('recap')):heard?play(LINES.findIndex(l=>l.part===(k+1)+'-story')):goTo($('s'+(k+1)));
+    box.querySelector('.go').onclick=()=>last?goTo($('recap')):heard?(fresh(),play(LINES.findIndex(l=>l.part===(k+1)+'-story'))):goTo($('s'+(k+1)));
     box.querySelector('.quiet').onclick=()=>{m.i=0;m.form=m.round=(m.round||0)+1;save();ask(k,true)};
   }else{
     const it=item(k,m.i),f=it.forms[(m.form+(it.from===k?0:1))%it.forms.length];
@@ -556,7 +556,7 @@ function ask(k,moved){
 const X=()=>data.exam,byId=id=>EXAM.find(e=>e.id===id);
 function exam(moved){
   const x=X(),box=$('qexam');delete box.dataset.done;
-  const begin=ids=>{data.exam={ids,round:X()&&ids.length<EXAM.length?X().round:newRound(),i:0,miss:X()?.miss&&ids.length<EXAM.length?X().miss:[]};save();exam(true);if(heard&&!playing)play(LINES.length-1)};
+  const begin=ids=>{data.exam={ids,round:X()&&ids.length<EXAM.length?X().round:newRound(),i:0,miss:X()?.miss&&ids.length<EXAM.length?X().miss:[]};save();exam(true);if(heard&&!playing){fresh();play(LINES.length-1)}};
   if(!x){box.innerHTML=`<h3 tabindex="-1">${EXAM.length} שאלות</h3><p>אחרי כל תשובה יש הסבר. בסוף רואים על מה כדאי לחזור.</p><button class="go">להתחיל</button>`;box.querySelector('.go').onclick=()=>begin(EXAM.map(e=>e.id))}
   else if(x.i>=x.ids.length){
     const good=EXAM.length-x.miss.length,back=[...new Set(x.miss.map(id=>byId(id).s))].sort();
@@ -607,21 +607,37 @@ function pieces(box){
   for(const t of said||[]){const w=plain(t),spots=[say,...box.querySelectorAll('.card .exam .t')].map(e=>piece(e,w));list.push({...(spots.find(p=>p.words)||spots[0]),after:true})}
   box.read={html:box.querySelector('h3'),said,list};return list}
 
-/* the sound: decoded clips, so that it can begin at any word at once. An audio element cannot do that reliably on an iPhone */
-let ctx,source=null,ends=null,t0=0,dur=0;const clips=new Map();
-const wakeUp=()=>{if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();try{navigator.audioSession.type='playback'}catch{}}if(ctx.state!=='running')ctx.resume().catch(()=>{})}; // 'playback': also when the phone is on silent
+/* the sound: decoded clips, so that it can begin at any word at once. An audio element cannot do that reliably on an iPhone, so it is only the backup.
+   An iPhone can leave a sound context dead after a pause, a call or another app, so every press of a button makes a new one */
+let ctx=null,source=null,ends=null,t0=0,dur=0,trouble='';const clips=new Map(),au=new Audio(),url=id=>'audio/'+id+'.mp3';
+const QUIET='data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA==';
+function fresh(){ // only from a tap
+  hush();ctx?.close().catch(()=>{});ctx=null;try{navigator.audioSession.type='playback'}catch{} // 'playback': also when the phone is on silent
+  try{ctx=new(window.AudioContext||window.webkitAudioContext)();const q=ctx.createBufferSource();q.buffer=ctx.createBuffer(1,8000,8000);q.loop=true;q.connect(ctx.destination);q.start()}catch(e){trouble='c'} // the empty loop keeps it awake between lines
+  au.src=QUIET;au.play().catch(()=>{});wakeUp()}
+const wakeUp=()=>{if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})};
+const within=(ms,p)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n('slow'),ms))]);
+async function decode(id,mode){
+  let b;try{const own=window.CLIPS?.[id];b=own?own.slice().buffer:await within(12e3,fetch(url(id),{cache:mode}).then(r=>{if(r.status!==200)throw r.status;return r.arrayBuffer()}))}catch(e){trouble='f'+(typeof e==='number'?e:'');return null}
+  try{return await within(5e3,new Promise((y,n)=>ctx.decodeAudioData(b,y,n)))}catch{trouble='d';return null}}
 function load(text){const id=clipId(text);let c=clips.get(id);if(c)clips.delete(id);
-  else{c=(async()=>{try{const own=window.CLIPS?.[id],b=own?own.slice().buffer:await(await fetch('audio/'+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r})).arrayBuffer();return await new Promise((y,n)=>ctx.decodeAudioData(b,y,n))}catch{return null}})();c.then(b=>{if(!b)clips.delete(id)})}
+  else{c=decode(id,'default').then(b=>b||decode(id,'reload'));c.then(b=>{if(!b)clips.delete(id)})}
   clips.set(id,c);if(clips.size>16)clips.delete(clips.keys().next().value);return c}
-const time=()=>source?Math.max(0,Math.min(dur,ctx.currentTime-(ctx.outputLatency||0)-t0)):at.t;
-function hush(){if(!source)return;const s=source;at.t=time();source=null;s.onended=null;try{s.stop()}catch{}const f=ends;ends=null;f?.()}
+const time=()=>source?Math.max(0,Math.min(dur,source===au?au.currentTime:ctx.currentTime-(ctx.outputLatency||0)-t0)):at.t;
+function hush(){if(!source)return;const s=source;at.t=time();source=null;s.onended=null;try{s===au?au.pause():s.stop()}catch{}const f=ends;ends=null;f?.()}
+/* plays a clip from second t; true when it has ended or was hushed, false when no sound came */
+const sound=(b,t)=>new Promise(done=>{const s=ctx.createBufferSource(),c=ctx.currentTime;dur=b.duration;if(t>=dur)t=0;s.buffer=b;s.connect(ctx.destination);
+  ends=()=>done(true);s.onended=()=>{if(source===s){at.t=dur;source=ends=null;done(true)}};source=s;t0=c-t;s.start(0,t);
+  setTimeout(()=>{if(source!==s||ctx.currentTime-c>.1)return;trouble='s-'+ctx.state;at.t=t;source=ends=null;s.onended=null;try{s.stop()}catch{}done(false)},900)});
+const backup=(id,t)=>new Promise(done=>{const no=e=>{if(source!==au)return;trouble+=' e'+(au.error?.code||e?.name||'');at.t=t;source=ends=null;done(false)};
+  ends=()=>done(true);source=au;au.onended=()=>{if(source===au){at.t=dur;source=ends=null;done(true)}};au.onerror=no;au.onplaying=()=>{if(t){au.currentTime=t;t=0}};au.src=url(id);au.play().catch(no)});
 /* reads one piece from second t; ends early when hushed */
 async function speak(p,t,me){
   while(hand&&me===run)await rest(60);if(me!==run)return;
-  at={p,t};point();const b=await load(p.text);if(me!==run)return;while(hand&&me===run)await rest(60);if(me!==run)return;
-  dur=b?b.duration:.6+p.text.length*.07;if(t>=dur)t=0; // no recording: leave time to read
-  const s=ctx.createBufferSource();s.buffer=b||ctx.createBuffer(1,Math.ceil(dur*8000),8000);s.connect(ctx.destination);
-  await new Promise(done=>{ends=done;s.onended=()=>{if(source===s){at.t=dur;source=null;ends=null;done()}};source=s;t0=ctx.currentTime-t;s.start(0,t)})}
+  at={p,t};point();dur=(p.at.at(-1)||0)+1;const b=await load(p.text);if(me!==run)return;while(hand&&me===run)await rest(60);if(me!==run)return;
+  if(b&&await sound(b,t)||me!==run)return;
+  if(!window.CLIPS&&await backup(clipId(p.text),t)||me!==run)return;
+  $('tip').textContent=`אין צליל. לחצו שוב על כפתור ההשמעה. (${trouble})`;$('tip').hidden=false;stop()}
 const rest=ms=>new Promise(r=>setTimeout(r,ms));
 
 let playing=false,hand=false,run=0,now=-1,skip=null,heard=false,at={p:null,t:0},left=null; // at: the piece being read and the second in it; left: where it was stopped
@@ -670,7 +686,7 @@ function openAll(){const ref=[...document.querySelectorAll('.hd')].find(e=>e.par
   document.querySelectorAll('.cards>.card>button').forEach(b=>openCard(b));if(ref)scrollBy({top:ref.getBoundingClientRect().top-was,behavior:'instant'})}
 /* from: {p,t} the piece and second to begin at */
 async function play(i,from){
-  if(i<0)return;const first=!heard;wakeUp();stop();const me=run;playing=heard=true;now=i;if(first){openAll();$('tip').hidden=false;setTimeout(()=>$('tip').hidden=true,7000)}
+  if(i<0)return;const first=!heard;if(!ctx)fresh();stop();const me=run;playing=heard=true;now=i;if(first){openAll();$('tip').hidden=false;setTimeout(()=>$('tip').hidden=true,7000)}
   settleHere();at={p:from?.p||(LINES[i].box?pieces(LINES[i].box)[0]:LINES[i]),t:from?.t||0};requestAnimationFrame(frame);
   for(;i<LINES.length;i++){
     const l=LINES[now=i];buttons();
@@ -710,6 +726,7 @@ addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
 /* the button of a section: stops, goes on from where it was stopped, or from the word that a scroll since then leads to, or begins */
 function press(part){
   if(playing&&LINES[now]?.part===part)return stop();
+  fresh();$('tip').hidden=true;
   const here=left&&LINES[left.i].part===part&&left.p.el.isConnected,d=here&&scrollY-left.y;
   if(here&&Math.abs(d)<8)return left.end&&LINES[left.i+1]?.part===part?play(left.i+1):play(left.i,left);
   const i=LINES.findIndex(l=>l.part===part),s=document.querySelector(`.play[data-part="${part}"]`).closest('.stop'),f=here?find(left.h+d,d<0,part):top(s)<scrollY&&find(scrollY+READ(),false,part);f?play(f.i,f):play(i)}
