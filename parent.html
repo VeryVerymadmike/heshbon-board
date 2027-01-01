@@ -43,7 +43,7 @@ label.check{display:flex;align-items:center;gap:10px}label.check input{width:22p
 </style></head><body>
 <div class="top"><h1>דף הורה</h1><button class="quiet" id="out" hidden>יציאה</button></div>
 <main id="main"></main>
-<script src="account.js"></script><script src="lessons.js"></script><script src="tanakh-exam.js"></script>
+<script src="account.js"></script><script src="lessons.js"></script><script src="tanakh-exam.js"></script><script src="science-exam.js"></script>
 <script>{
 const main=document.getElementById('main'),out=document.getElementById('out'),TK='parent-token';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -127,10 +127,10 @@ function exam(s,course,idea){
   else if(now)box.append(el('p','','המבחן החדש מוכן. הוא ייפתח בכניסה הבאה ללוח.'));
   for(let n=now-1;n>=0;n--)if(of(n).length)box.append(show1(n,'מבחן קודם · '+last(of(n))));
   return box}
-/* the Bible exam: every time it was taken, the last one first. The first answer to a question gives the grade; going over the mistakes turns it orange */
-const BIBLE={id:'tanakh',asks:TANAKH_EXAM,points:0,draw:bible};
+/* the Bible and science exams: every time it was taken, the last one first. The first answer to a question gives the grade; going over the mistakes turns it orange */
+const EXAMS=[{id:'tanakh',name:'תנ״ך',asks:TANAKH_EXAM,points:0,draw:bible},{id:'science',name:'מדעים',asks:SCIENCE_EXAM,points:0,draw:bible}];
 function bible(ask,title,r){
-  const box=el('li'),h=el('p');h.innerHTML=ask.q;box.append(el('p','soft',`${title}. ${ask.k}`),h);
+  const box=el('li'),h=el('p');h.innerHTML=ask.q;box.append(el('p','soft',ask.k?`${title}. ${ask.k}`:title),h);if(ask.see)box.append(el('p','soft','באיור: '+ask.see));
   if(!r){box.append(el('p','soft','עוד לא נפתרה'));return box}
   const k=kind(r),open=ask.t==='open',ans=(t,x,c)=>{const d=el('div','ans'),p=el('p',c);p.innerHTML=x;d.append(el('span','soft',t),p);box.append(d)};
   box.append(el('p','state '+'abc'[k],k?KEY[k]:'נכון'));if(open)box.append(el('p','soft','לפי הסימון של התלמיד/ה'));
@@ -138,13 +138,13 @@ function bible(ask,title,r){
   else box.append(el('p','soft',open?'לא נכתבה תשובה.':'התשובה לא נשמרה.'));
   if(open)ans('תשובה לדוגמה:',ask.why);else if(k){if(k===2)ans('התשובה הנכונה:',ask.t==='order'?ask.o.join(', '):ask.o[0],'a');ans('ההסבר:',ask.why)}
   return box}
-function bibleExam(s){
-  const box=el('div','exam'),rounds=new Map(),ids=TANAKH_EXAM.map((_,q)=>q);
-  for(const r of s.results)if(r.course===BIBLE.id)rounds.set(r.round,[...(rounds.get(r.round)||[]),r]); // they come in order of time
+function pageExam(s,x){
+  const box=el('div','exam'),rounds=new Map(),ids=x.asks.map((_,q)=>q);
+  for(const r of s.results)if(r.course===x.id)rounds.set(r.round,[...(rounds.get(r.round)||[]),r]); // they come in order of time
   const taken=[...rounds.values()].sort((a,b)=>b[0].at-a[0].at);
   for(const[i,rs]of(taken.length?taken:[[]]).entries()){const by=new Map();
     for(const r of rs){const was=by.get(r.q);by.set(r.q,{q:r.q,wrong:was?was.wrong:r.wrong,shown:r.wrong,tries:[...new Set([...(was?.tries||[]),...r.tries])]})}
-    box.append(topic((i?'תנ״ך, מבחן קודם':'תנ״ך, מבחן מסכם')+(rs.length?' · '+day(rs[0].at):''),TANAKH_EXAM,ids,by,BIBLE))}
+    box.append(topic(x.name+(i?', מבחן קודם':', מבחן מסכם')+(rs.length?' · '+day(rs[0].at):''),x.asks,ids,by,x))}
   return box}
 function again(s,course,idea,did,N){
   const box=el('div'),b=el('button','quiet','מבחן מחדש');box.append(b);
@@ -158,7 +158,7 @@ function lessons(s,course,box){
   course.chapters.forEach((ch,n)=>{const plain=ch.ideas.filter(i=>!i.test);
     for(const i of ch.ideas){total+=i.asks.length;sum+=new Set(mine.filter(r=>r.topic===i.t&&r.q<i.asks.length).map(r=>r.q)).size;if(i.test)tests.push(exam(s,course,i))}
     if(plain.length)list.append(el('h3','',`${n+1}. ${ch.t}`),...plain.map(i=>topic(i.t,i.asks,i.asks.map((_,q)=>q),places(mine.filter(r=>r.topic===i.t)))))});
-  box.append(...tests,bibleExam(s),el('p','sum',`${course.name}: ${sum} מתוך ${total}`),list)}
+  box.append(...tests,...EXAMS.map(x=>pageExam(s,x)),el('p','sum',`${course.name}: ${sum} מתוך ${total}`),list)}
 function student(s){
   const own=s.mine!==false,box=el('section');let into=box; // other families are folded, to keep the page short
   if(own)box.append(el('h2','',s.name));else{into=el('details');const t=el('summary');t.append(el('h2','',s.name));into.append(t);box.append(into)}

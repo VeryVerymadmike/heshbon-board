@@ -27,6 +27,10 @@ header h1{font-size:19px;font-weight:600;flex:1;line-height:1.2}
 #menu button{background:var(--card);color:var(--ink);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;padding:0;text-align:start;box-shadow:0 6px 0 #0000001f}
 #menu svg{flex:1;min-height:90px;width:100%;background:var(--sky)}#menu b{font-size:18px;line-height:1.2;font-weight:600;padding:10px 14px 2px}#menu span{font-size:15px;color:var(--soft);padding:0 14px 11px}
 #lesson{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+#test{flex:none;width:calc(100% - 32px);max-width:568px;margin:0 auto;min-height:60px;border-radius:18px;background:var(--go);color:var(--goink);display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:20px;font-weight:600}#test span{font-size:16px;font-weight:400}
+.nav.one{grid-template-columns:1fr;padding-bottom:14px}.card[tabindex]:focus{outline:0}
+.res{flex:1 1 0;min-height:170px;background:var(--wall);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:12px 12px 0;border-radius:18px;font-size:19px}.res b{font-size:96px;line-height:1;font-weight:700}
+.again{padding:14px 20px 8px;display:grid;gap:7px;overflow:auto}.again button{min-height:44px;border-radius:13px;border:2px solid var(--line);background:none;font-weight:500;font-size:17px}
 /* names of the cards */
 #names{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none;padding:3px 16px;max-width:100%;margin:0 auto;touch-action:pan-x}#names::-webkit-scrollbar{display:none}
 #names button{flex:none;height:40px;padding:0 14px;border-radius:20px;background:color-mix(in srgb,var(--on) 11%,transparent);font-size:16px;font-weight:500;display:flex;align-items:center;gap:6px}
@@ -65,9 +69,10 @@ svg text{direction:ltr;unicode-bidi:plaintext;font-family:Rubik,Arial,sans-serif
 <div id="app">
 <header><button id="home" aria-label="כל הנושאים" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><h1 id="name">תרכובות ותערובות</h1></header>
 <main id="menu"></main>
+<button id="test" hidden>מבחן <span></span></button>
 <div id="lesson" hidden><nav id="names" aria-label="הכרטיסים"></nav><div id="deck"></div></div>
 </div>
-<script src="account.js"></script>
+<script src="account.js"></script><script src="science-exam.js"></script>
 <script>{
 /* ---------- drawing kit. Every picture is 360 x 300 and has states 0,1,2...; going back plays the change in reverse ---------- */
 const K='#1c1a14';
@@ -271,7 +276,18 @@ const TOPICS=[
  {n:'כרומטוגרפיית נייר',s:[S('chr',0,'נקודת דיו','מניחים אותה מעל מפלס הממס.'),S('chr',1,'הממס עולה','הוא עולה בנייר וסוחף את חומרי הצבע.'),S('chr',2,'הצבעים נפרדים','חומר שנמשך יותר לנייר מתקדם פחות. חומר שנע היטב עם הממס מתקדם יותר.'),S('chr',3,'משווים','הדיו נפרד לשני כתמים, בגבהים של א ושל ב.')]},
  {n:'תרגול',s:[Q('tr3',0,1,'תערובת של ברזל, חול ומלח. מה עושים קודם?',['מגנט','סינון','אידוי'],'מושכים את הברזל במגנט.'),Q('dis',0,2,'נשארו חול ומלח. ומה עכשיו?',['ממיסים במים','מסננים','מאדים'],'המלח מתמוסס, החול לא.'),Q('fil',0,1,'איך מוציאים את החול?',['סינון','אידוי','מגנט'],'החול נעצר בנייר.'),Q('eva',0,2,'איך מקבלים את המלח מהמים?',['אידוי','סינון','מגנט'],'המים מתאדים והמלח נשאר.'),Q('sep',1,2,'איך מפרידים שמן ומים?',['משפך מפריד','המסה','מגנט'],'הצפיפות שלהם שונה.')]}]}
 ];
-const PICS={...P1,...P2,...P3,...P4,...P5,...P6};
+/* pictures of the exam (the questions are in science-exam.js): they do not give the answer away */
+const balloon=P('M-8 44l8-14 8 14z','#d8452f',3)+P('M0 32c-54-22-46-84 0-84s54 62 0 84z','#eaf6fb',3.5),chip=(x,t,c)=>`<rect x="${x-62}" y="96" width="124" height="96" rx="20" fill="${c}" stroke="${K}" stroke-width="4"/><text x="${x}" y="160" font-size="46" fill="#fff">${t}</text>`;
+const PX={
+ xHe:svg('שישה אטומי הליום בודדים',[[70,80],[180,60],[292,92],[90,206],[196,172],[288,226]].map(p=>m('He',p)).join('')),
+ xSalt:three('מלח בישול, חמצן ואוויר',[[at(-62,-113,shaker,.6),'מלח בישול'],[one('O2'),'חמצן'],[balloon,'אוויר']]),
+ xCH4:svg('הנוסחה CH4',big('CH4',180,176,96)),xGlu:svg('הנוסחה C6H12O6',big('C6H12O6',180,170,68)),
+ xIon:svg('17 פרוטונים ו־18 אלקטרונים',ball('+',270,120,2.6)+ball('-',90,120,3.2)+cap(270,206,'17 פרוטונים',22)+cap(90,206,'18 אלקטרונים',22)),
+ xCaF:svg('היונים Ca2+ ו־F-',chip(92,'Ca²⁺','#55656f')+chip(268,'F⁻','#5f8d12')),
+ xMix:three('מי מלח, חול במים, מלח ופלפל',[[mini(W),'מי מלח'],[mini(W,rnd(26,(r,i)=>at(-22+(i%9)*5.4,42-Math.floor(i/9)*7,grain(SAND,4)))),'חול במים'],[rnd(60,(r,i)=>{const y=r()*56,w=(y+6)*.85;return at((r()-.5)*2*w*.9,-12+y,grain(i%3?'#fff':'#33333a',4.5))}),'מלח ופלפל']]),
+ xCon:svg('שתי תמיסות: 5 גרם במאה מיליליטר, 8 גרם במאתיים',cup(216,262,104,190,84,W)+cup(44,262,104,190,168,W)+[[236,240],[300,234],[268,222],[244,200],[294,198]].map(p=>gram([p])).join('')+[[66,242],[120,236],[88,206],[128,186],[64,170],[104,154],[66,126],[124,116]].map(p=>gram([p])).join('')+cap(268,60,'5 גרם')+cap(96,60,'8 גרם')+cap(268,286,'א: 100 מ״ל')+cap(96,286,'ב: 200 מ״ל')),
+ xCond:three('מלח מומס במים, גביש מלח, סוכר מומס במים',[[mini(W),'מי מלח'],[grid(3,3,(x,y)=>ball((x+y)%2?'ClI':'NaI',-32+x*32,-28+y*32,.7)),'גביש מלח'],[mini(W),'מי סוכר']])};
+const PICS={...P1,...P2,...P3,...P4,...P5,...P6,...PX};
 /* ---------- topics > cards (swipe) > steps (back and next inside the card) ---------- */
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)');
 /* on the site (not in the artifact copy) account.js is there: each child has a place of their own, and a parent's sample keeps nothing */
@@ -308,7 +324,7 @@ const text=s=>s.q?`<div><h3>${s.q}</h3><div class="ops ${s.o.some(x=>x.replace(/
 function names(){const T=TOPICS[topic];$('names').innerHTML=T.cards.map((c,i)=>`<button data-i="${i}" aria-current="${i===now}">${c.n}${done[topic+'-'+i]?TICK:''}</button>`).join('');const b=$('names').children[now];if(b){const a=b.getBoundingClientRect(),o=$('names').getBoundingClientRect();$('names').scrollLeft+=a.left+a.width/2-o.left-o.width/2}}
 function finish(id){if(done[id])return;done[id]=1;try{store().setItem(KEY,JSON.stringify(done))}catch{}if(topic>=0&&$('names').children.length)names()}
 function open(t,c=0){
-  topic=t;now=c;const T=TOPICS[t];$('menu').hidden=true;$('lesson').hidden=false;$('home').hidden=false;$('home').setAttribute('aria-label','כל הנושאים');$('name').textContent=T.t;
+  topic=t;now=c;const T=TOPICS[t];$('menu').hidden=$('test').hidden=true;$('lesson').hidden=false;$('home').hidden=false;$('home').setAttribute('aria-label','כל הנושאים');$('name').textContent=T.t;
   $('deck').innerHTML=T.cards.map((c,i)=>`<article class="card" aria-label="${c.n}"><div class="top"><h2>${c.n}</h2><span></span></div><div class="bar" aria-hidden="true">${c.s.map(()=>'<u></u>').join('')}</div><div class="pic"></div><div class="txt">${c.s.map(text).join('')}</div><div class="nav"><button class="b">אחורה</button><button class="f">הבא</button><p>החליקו לכרטיס הבא</p></div></article>`).join('')+`<article class="card end"><h2>סוף הנושא</h2>${t+1<TOPICS.length?`<div class="pic"></div><button id="nx">${TOPICS[t+1].t}</button>`:''}<button class="q" id="all">כל הנושאים</button></article>`;
   $('names').innerHTML='';cards=[...$('deck').children];T.cards.forEach((c,i)=>Card(cards[i],c,t+'-'+i));
   if($('nx')){const p=$('deck').querySelector('.end .pic'),n=TOPICS[t+1];p.innerHTML=n.icon;place(p.firstChild,n.at??1);$('nx').onclick=()=>open(t+1)}$('all').onclick=menu;
@@ -322,9 +338,34 @@ addEventListener('keydown',e=>{if(topic<0||!/^Arrow(Left|Right)$/.test(e.key))re
 addEventListener('resize',()=>{if(topic>=0)jump(now,'instant')});
 function menu(){topic=-1;cards=[];$('lesson').hidden=true;$('deck').innerHTML='';$('home').hidden=!SITE;$('home').setAttribute('aria-label',PARENT?'חזרה לדף ההורה':'חזרה לבחירת מקצוע');$('menu').hidden=false;$('name').textContent='תרכובות ותערובות';
   $('menu').innerHTML=TOPICS.map((t,i)=>{const n=t.cards.filter((_,c)=>done[i+'-'+c]).length;return`<button data-t="${i}">${t.icon.replace(/(id="|url\(#)(\w+)/g,`$1$2m${i}`)}<b>${t.t}</b><span>${n?`${n} מתוך ${t.cards.length} כרטיסים`:`${t.cards.length} כרטיסים`}</span></button>`}).join('');
-  $('menu').querySelectorAll('svg').forEach((s,i)=>place(s,TOPICS[i].at??1))}
-$('menu').onclick=e=>{const b=e.target.closest('button');if(b)open(+b.dataset.t)};$('home').onclick=()=>{if(topic<0)location.href=PARENT?'parent.html':'./';else menu()};
+  $('menu').querySelectorAll('svg').forEach((s,i)=>place(s,TOPICS[i].at??1));testButton()}
+/* ---------- the exam: one answer to each question, only right or wrong, a grade at the end. Kept apart from the ticks of the cards ---------- */
+const EX=SCIENCE_EXAM,XK='science-exam:'+KEY.slice(8),WAIT='science-queue:'+KEY.slice(8),put1=(k,v)=>{try{store().setItem(k,JSON.stringify(v))}catch{}};
+let X=read(XK); // {round, order: places in EX, i: how many are answered, bad: places answered wrong}
+const waiting=()=>read(WAIT)||[];let sending=false;
+async function send(){ // answers go to the child's account, for the parent page; those not sent yet wait on this phone
+  const token=SITE&&read('board-token');if(PARENT||!token||!read('board-user')||!window.API||sending)return;sending=true;
+  try{for(let l;(l=waiting().slice(0,20)).length;){await window.api('/progress',{course:'science',done:[],results:l},token,true);const ids=new Set(l.map(r=>r.id));put1(WAIT,waiting().filter(r=>!ids.has(r.id)))}}catch{} // tried again later
+  sending=false}
+const plain=h=>h.replace(/<.*?>/g,''),grade=()=>Math.round((EX.length-X.bad.length)/EX.length*100);
+function testButton(){$('test').hidden=topic!==-1;$('test').querySelector('span').textContent=!X?`${EX.length} שאלות`:X.i<EX.length?`שאלה ${X.i+1} מתוך ${EX.length}`:`ציון ${grade()}`}
+function exam(){
+  topic=-2;cards=[];$('menu').hidden=$('test').hidden=true;$('lesson').hidden=false;$('home').hidden=false;$('home').setAttribute('aria-label','כל הנושאים');$('name').textContent='מבחן';$('names').innerHTML='';
+  const box=h=>{$('deck').innerHTML=`<article class="card now" tabindex="-1">${h}</article>`;return $('deck').firstChild},start=()=>{X={round:1+Math.floor(Math.random()*9999),order:mix(EX.map((_,i)=>i)),i:0,bad:[]};put1(XK,X);exam()};
+  if(!X){const c=box(`<div class="top"><h2>מבחן: תרכובות ותערובות</h2></div><div class="pic"></div><div class="txt"><div class="see"><h3>${EX.length} שאלות</h3><p>תשובה אחת לכל שאלה. בסוף מקבלים ציון. אפשר לצאת ולהמשיך אחר כך.</p></div></div><div class="nav one"><button class="f">מתחילים</button></div>`);put(c.querySelector('.pic'),'tree');place(c.querySelector('.pic svg'),0);c.querySelector('.f').onclick=start;return}
+  if(X.i>=EX.length){const back=[...new Set(X.bad.map(i=>EX[i].s))].sort();
+    const c=box(`<div class="res"><p>הציון</p><b>${grade()}</b><p>${EX.length-X.bad.length} מתוך ${EX.length} נכון</p></div><div class="again">${back.length?'<h3>כדאי לחזור על</h3>'+back.map(t=>`<button data-t="${t}">${TOPICS[t].t}</button>`).join(''):'<h3>הכול נכון</h3>'}</div><div class="nav one"><button class="f">מבחן מחדש</button></div>`);
+    c.querySelector('.again').onclick=e=>{const b=e.target.closest('button');if(b)open(+b.dataset.t)};c.querySelector('.f').onclick=start;return}
+  const n=X.order[X.i],q=EX[n],c=box(`<div class="top"><h2>שאלה ${X.i+1}</h2><span>מתוך ${EX.length}</span></div><div class="bar" aria-hidden="true">${EX.map((_,i)=>`<u class="${i<=X.i?'d':''}"></u>`).join('')}</div><div class="pic"></div><div class="txt"><div class="see"><h3>${q.q}</h3><div class="ops ${q.o.some(x=>plain(x).length>(q.o.length>2?13:24))?'long':''}">${mix(q.o).map(x=>`<button data-o="${q.o.indexOf(x)}">${x}</button>`).join('')}</div><p class="why" role="status"><b></b></p></div></div><div class="nav one"><button class="f" disabled>${X.i+1<EX.length?'הבא':'לציון'}</button></div>`);
+  put(c.querySelector('.pic'),q.pic[0]);const g=c.querySelector('.pic svg');g.querySelectorAll('.m,.v,.fire,.grain').forEach(e=>e.style.transition='none');place(g,q.pic[1]);
+  c.querySelectorAll('.ops button').forEach(o=>o.onclick=()=>{const good=o.dataset.o==='0';c.querySelectorAll('.ops button').forEach(x=>x.disabled=true);o.className=good?'good':'bad';
+    const w=c.querySelector('.why b');w.textContent=good?'נכון':'לא נכון';w.className=good?'':'n';c.querySelector('.see').classList.add('told');
+    if(!good)X.bad.push(n);X.i++;put1(XK,X);if(!PARENT&&SITE&&read('board-user')){put1(WAIT,[...waiting(),{id:crypto.randomUUID(),topic:'מבחן מסכם',q:n,wrong:good?0:1,shown:false,round:X.round,tries:[plain(q.o[o.dataset.o])],at:Date.now()}]);send()}
+    const f=c.querySelector('.f');f.disabled=false;f.onclick=exam});
+  c.focus({preventScroll:true})}
+$('test').onclick=exam;send();addEventListener('online',send);addEventListener('visibilitychange',send);
+$('menu').onclick=e=>{const b=e.target.closest('button');if(b)open(+b.dataset.t)};$('home').onclick=()=>{if(topic===-1)location.href=PARENT?'parent.html':'./';else menu()};
 menu();
-window.keepFresh?.(()=>topic<0); // a new version loads only on the list of topics, never in the middle of a card
+window.keepFresh?.(()=>topic===-1); // a new version loads only on the list of topics, never in the middle of a card
 
 }</script></body></html>

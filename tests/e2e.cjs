@@ -25,7 +25,7 @@ await K.selectOption('#topic','0');await K.click('#go');await K.click('#go');awa
 await K.context().setOffline(true);await K.click('#go');await K.waitForTimeout(3500);
 ok('queued offline',(await K.evaluate(()=>JSON.parse(localStorage.getItem('board-queue')).length))===1);
 await K.context().setOffline(false);await K.waitForFunction(()=>!localStorage.getItem('board-queue'),null,{timeout:8000});ok('sent when online',true);
-await P.reload();await P.waitForSelector('section');/* second is the Bible exam */const t=await P.textContent('section'),rows=await P.$$eval('.topic',e=>[e[0],e[2]].map(x=>x.className+x.querySelectorAll('.bar i').length));await P.click('.manage>summary');
+await P.reload();await P.waitForSelector('section');/* second and third are the Bible and science exams */const t=await P.textContent('section'),rows=await P.$$eval('.topic',e=>[e[0],e[3]].map(x=>x.className+x.querySelectorAll('.bar i').length));await P.click('.manage>summary');
 ok('scored orange, unscored empty',t.includes(': 1 מתוך 102')&&rows.join()==='topic0,topic b1',rows.join()+t.slice(0,200));await P.screenshot({path:'/tmp/t/parent.png',fullPage:true});
 // second device gets the progress
 const K2=await ctx();await K2.goto(S);await K2.fill('[name=phone]','0523334444');await K2.fill('[name=pin]','2468');await K2.click('#login button');await K2.waitForFunction(()=>document.querySelector('#go')?.textContent==='ממשיכים'&&!document.querySelector('#login'));
