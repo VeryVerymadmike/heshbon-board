@@ -9,7 +9,7 @@ const boss=(await post('/login',{phone:'0501112222',pin:'6543'})).token;
 await post('/families',{name:'תלמיד',phone:'0520000009',pin:'2468',courses:['ratio'],parentPhone:'0500000009',parentPin:'5151'},boss);
 // choosing
 const P=await open();await P.goto(S);await P.fill('[name=phone]','0520000009');await P.fill('[name=pin]','2468');await P.click('#login button');await P.waitForSelector('#subjects');
-ok('both subjects offered',(await P.$$eval('#subjects button',b=>b.map(x=>x.textContent).join()))==='מתמטיקה,תנ״ך');await shot(P,'choose');
+ok('all subjects offered',(await P.$$eval('#subjects button',b=>b.map(x=>x.textContent).join()))==='מתמטיקה,תנ״ך,מדעים');await shot(P,'choose');
 await P.click('[data-s=math]');await P.click('#go');ok('math opens',!(await P.$('#subjects'))&&(await P.textContent('#go'))==='המשך');
 await P.reload();await P.waitForTimeout(500);ok('not asked again while open',!(await P.$('#subjects')));await shot(P,'math');
 await P.click('#subject');await P.waitForSelector('#subjects');await P.click('[data-s=tanakh]');await P.waitForURL('**/tanakh.html');

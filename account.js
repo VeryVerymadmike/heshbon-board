@@ -50,8 +50,8 @@ window.Account=(()=>{
   function choose(){
     try{if(sessionStorage.getItem('subject')==='math'){return}}catch{}
     if(document.getElementById('subjects')||document.getElementById('login'))return;
-    const d=document.createElement('div');d.id='subjects';d.innerHTML='<h2>מה לומדים היום?</h2><button data-s="math">מתמטיקה</button><button data-s="tanakh">תנ״ך</button>';cover(d);
-    d.onclick=e=>{const s=e.target.dataset.s;if(s==='tanakh')location.href='tanakh.html';
+    const d=document.createElement('div');d.id='subjects';d.innerHTML='<h2>מה לומדים היום?</h2><button data-s="math">מתמטיקה</button><button data-s="tanakh">תנ״ך</button><button data-s="science">מדעים</button>';cover(d);
+    d.onclick=e=>{const s=e.target.dataset.s;if(s==='tanakh'||s==='science')location.href=s+'.html';
       if(s==='math'){try{sessionStorage.setItem('subject','math')}catch{}d.remove();for(const x of document.body.children)x.inert=false;document.getElementById('go')?.focus()}}}
   const subjects=()=>{try{sessionStorage.removeItem('subject')}catch{}location.reload()};
   async function login(){

@@ -192,7 +192,7 @@ function newFamily(){
 async function show(note){
   main.replaceChildren(el('p','soft','טוען…'));out.hidden=false;
   let r;try{r=await call('/report')}catch(e){if(token()){const b=el('button','','נסה שוב');b.onclick=()=>show();main.replaceChildren(el('p','msg',said(e)),b)}return}
-  const look=el('p','look','שיעורים לדוגמה:');for(const[t,h]of[['מתמטיקה','./?parent'],['תנ״ך','tanakh.html?parent']]){const a=el('a','',t);a.href=h;look.append(a)}
+  const look=el('p','look','שיעורים לדוגמה:');for(const[t,h]of[['מתמטיקה','./?parent'],['תנ״ך','tanakh.html?parent'],['מדעים','science.html?parent']]){const a=el('a','',t);a.href=h;look.append(a)}
   main.replaceChildren(...(r.students.some(s=>s.courses.length)?[look]:[]),...r.students.map(student));if(!r.manager)return;
   const more=el('details','manage'),told=el('p','told',note||''),others=new Map();told.setAttribute('role','status');more.open=!!note;
   for(const s of r.students)if(!s.mine){const k=s.parents[0]?.id||s.id;others.set(k,[...(others.get(k)||[]),s])}
