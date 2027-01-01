@@ -6,9 +6,9 @@ const br=await chromium.launch({args:['--autoplay-policy=user-gesture-required']
 const shot=(p,n,o={})=>process.env.SHOTS?p.screenshot({path:`${process.env.SHOTS}/${n}.png`,...o}):0;
 const q=k=>`#q${k} `,right=(p,k)=>p.click(q(k)+'.opt[data-k="0"]');
 // the voice: a fake sound card that notes what is read; every clip lasts window.long seconds
-const fake=()=>{window.said=[];window.long=.08;const T=()=>performance.now()/1000,F=window.fetch;window.fetch=(u,...a)=>/audio\//.test(u)?Promise.resolve({ok:true,arrayBuffer:async()=>String(u).slice(-12,-4)}):F(u,...a);
-  window.AudioContext=class{constructor(){this.state='running'}get currentTime(){return T()}resume(){return Promise.resolve()}decodeAudioData(id,y){y({id,get duration(){return window.long}})}createBuffer(){return{}}
-    createBufferSource(){return{connect(){},start(_,from){said.push(this.buffer.id);this.t=setTimeout(()=>this.onended?.(),(window.long-from)*1000)},stop(){clearTimeout(this.t)}}}}};
+const fake=()=>{window.said=[];window.long=.08;const T=()=>performance.now()/1000,F=window.fetch;window.fetch=(u,...a)=>/audio\//.test(u)?Promise.resolve({status:200,arrayBuffer:async()=>String(u).slice(-12,-4)}):F(u,...a);
+  window.AudioContext=class{constructor(){this.state='running'}get currentTime(){return T()}resume(){return Promise.resolve()}close(){return Promise.resolve()}decodeAudioData(id,y){y({id,get duration(){return window.long}})}createBuffer(){return{}}
+    createBufferSource(){return{connect(){},start(_,from){if(!this.buffer.id)return;said.push(this.buffer.id);this.t=setTimeout(()=>this.onended?.(),(window.long-from)*1000)},stop(){clearTimeout(this.t)}}}}};
 const v=await open();await v.addInitScript(fake);
 await v.goto(S+'tanakh.html');const texts=()=>v.evaluate(()=>{const m=Object.fromEntries(voiceLines().map(l=>[l.id,l.text]));return said.map(i=>m[i])});const waiting=(p,n)=>p.waitForFunction(n=>said.length>=n,n);
 ok('no play in the header',!await v.$('#bar .play'));
@@ -30,7 +30,7 @@ await v.waitForFunction(()=>!document.body.classList.contains('playing'));ok('ex
 // real recordings: the spoken word is marked, and the page and the voice move together. Also inside the frame of the old address
 const words=()=>{const l=[...document.querySelectorAll('.track .t span')].filter(e=>!e.children.length),w=document.querySelector('.word');return{n:l.indexOf(w),w:w?.textContent,y:scrollY,top:w?.getBoundingClientRect().top,playing:document.body.classList.contains('playing')}};
 for(const at of['tanakh.html','old']){const p=await open();await p.route('**/old',r=>r.fulfill({contentType:'text/html',body:'<meta name=viewport content="width=device-width"><iframe src="/tanakh.html" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>'}));
-  await p.addInitScript(()=>{window.starts=[];const P=AudioBufferSourceNode.prototype,f=P.start;P.start=function(a,b){starts.push(b);return f.call(this,a,b)}});
+  await p.addInitScript(()=>{window.starts=[];const P=AudioBufferSourceNode.prototype,f=P.start;P.start=function(a,b){if(a!==undefined)starts.push(b);return f.call(this,a,b)}});
   await p.goto(S+at);const f=at==='old'?p.frames()[1]:p.mainFrame(),s=await p.context().newCDPSession(p),now=()=>f.evaluate(words);await p.waitForTimeout(600);
   const t=(type,y)=>s.send('Input.dispatchTouchEvent',{type,touchPoints:y==null?[]:[{x:200,y}]}),hold=async dy=>{await t('touchStart',400);for(let i=1;i<=12;i++){await t('touchMove',400+dy*i/12);await p.waitForTimeout(16)}await p.waitForTimeout(60)},let_go=async()=>{await t('touchEnd');await p.waitForTimeout(60)};
   await f.locator('[data-part="2-story"]').tap();await p.waitForTimeout(3500);const a=await now();ok(at+': a word is marked near the reading line',a.n>0&&a.top>150&&a.top<420,JSON.stringify(a));
@@ -42,5 +42,15 @@ for(const at of['tanakh.html','old']){const p=await open();await p.route('**/old
   await hold(-20);await p.waitForTimeout(2600);ok(at+': a lost finger does not silence it',await f.evaluate(()=>document.body.classList.contains('playing'))&&(await now()).n>e.n);await let_go();
   const was=await now();await f.locator('[data-part="2-story"],[data-part="2-learn"]').and(f.locator('.on')).tap();const g=await now();ok(at+': the button is at hand and stops',!g.playing);const at0=await f.evaluate(()=>starts.at(-1));
   await p.waitForTimeout(300);const part=await f.evaluate(()=>[...document.querySelectorAll('.play')].find(b=>{const r=b.getBoundingClientRect();return r.top>40&&r.top<90})?.dataset.part);await f.locator(`[data-part="${part}"]`).tap();await p.waitForTimeout(350);const h=await now(),z=await f.evaluate(()=>starts.at(-1));ok(at+': goes on from there',h.n>=was.n-4&&h.n<=was.n+6,JSON.stringify([part,was,at0,h,z]));}
+// what a phone can do to the sound: a dead context, a clip that cannot be decoded, no network
+const sick=async(how,part='3-story')=>{const p=await open();await p.addInitScript(how);await p.addInitScript(()=>{window.el=[];const f=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(!this.src.startsWith('data'))el.push(this);return f.call(this)}});
+  await p.goto(S+'tanakh.html');await p.locator(`[data-part="${part}"]`).tap();return p};
+const heard=p=>p.waitForFunction(()=>window.el.some(a=>!a.paused&&a.currentTime>.3),null,{timeout:9000}).then(()=>true,()=>false);
+let x=await sick(()=>{BaseAudioContext.prototype.decodeAudioData=function(b,y,n){n(new Error('x'))}});ok('a clip that cannot be decoded plays the other way',await heard(x)&&!!await x.$('.word'));
+x=await sick(()=>{Object.defineProperty(BaseAudioContext.prototype,'currentTime',{get:()=>0})});ok('a dead sound context: the other way',await heard(x));const w1=(await x.evaluate(words)).n;await x.waitForTimeout(1200);ok('and the mark still moves',(await x.evaluate(words)).n>w1);
+x=await open();await x.route('**/audio/**',r=>r.abort());await x.goto(S+'tanakh.html');await x.locator('[data-part="3-story"]').tap();await x.waitForSelector('#tip:has-text("אין צליל")');ok('no recording: says so and stops',!(await x.evaluate(words)).playing);
+await x.unroute('**/audio/**');await x.evaluate(()=>{window.starts=0;const P=AudioBufferSourceNode.prototype,f=P.start;P.start=function(...a){if(a.length)starts++;return f.apply(this,a)}});await x.locator('[data-part="3-story"]').tap();await x.waitForTimeout(800);ok('and the next press plays',await x.evaluate(()=>starts)===1&&(await x.evaluate(words)).playing);
+// away and back
+await x.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange',{bubbles:true}))});ok('stops when the app is left',!(await x.evaluate(words)).playing);await x.evaluate(()=>Object.defineProperty(document,'hidden',{value:false,configurable:true}));await x.locator('[data-part="4-story"]').tap();await x.waitForTimeout(800);ok('plays after coming back',await x.evaluate(()=>starts)===2);
 ok('no script errors',!errs.length);if(errs.length)console.log(errs);
 await br.close();console.log(bad?bad+' failed':'all passed');process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});
